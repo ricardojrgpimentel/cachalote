@@ -14,7 +14,8 @@
 #
 # O que o ensaio **faz** ao telefone (e como se limpa):
 #   · traz a app para a frente e faz `am force-stop` no arranque frio (o Android desliga o serviço
-#     de acessibilidade; a app avisa e tem o botão «Ligar»);
+#     de acessibilidade (nos modos root/Shizuku a app volta a ligá-lo sozinha; no embutido avisa e
+#     tem o botão «Ligar», e a faixa pode ser dispensada));
 #   · cria conversas e apaga só as que nasceram no ensaio (fotografia em lib-device.sh);
 #   · no «motor» chega a desligá-lo — um trap volta a ligá-lo mesmo que o teste morra a meio;
 #   · não mexe na chave, no modo, nas capacidades nem no arranque com o telefone.

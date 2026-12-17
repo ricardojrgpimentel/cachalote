@@ -571,4 +571,15 @@
     <string name="yolo_ligar_texto">A partir de agora o agente aprova sozinho tudo o que pedir, incluindo comandos fora das áreas permitidas, com o poder do motor. Se algo correr mal, nada o trava. Podes desligar aqui a qualquer momento.</string>
     <string name="yolo_ligar_confirmar">Ligar o YOLO</string>
     <string name="autorizacao_automatica">aprovado automaticamente (YOLO): %1$s</string>
+    <string name="ferramenta_entrada">Entrada</string>
+    <string name="ferramenta_saida">Saída</string>
+    <plurals name="atividade_ferramentas">
+        <item quantity="one">%d ferramenta</item>
+        <item quantity="other">%d ferramentas</item>
+    </plurals>
+    <plurals name="atividade_pensamentos">
+        <item quantity="one">%d pensamento</item>
+        <item quantity="other">%d pensamentos</item>
+    </plurals>
+    <string name="dispensar_aviso">Dispensar aviso</string>
 </resources>

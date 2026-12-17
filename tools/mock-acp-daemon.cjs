@@ -153,7 +153,13 @@ async function responderPrompt(socket, id, params) {
 
   enviar(socket, nota(sessionId, { sessionUpdate: "usage_update", used: 1234, size: 200000 }));
   enviar(socket, nota(sessionId, { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "a pensar no mock" } }));
-  enviar(socket, nota(sessionId, { sessionUpdate: "tool_call", toolCallId: "tool-1", title: "bash", status: "in_progress" }));
+  enviar(socket, nota(sessionId, {
+    sessionUpdate: "tool_call",
+    toolCallId: "tool-1",
+    title: "bash",
+    status: "in_progress",
+    rawInput: { command: "echo ola do mock" },
+  }));
 
   let resposta;
   if (texto.toLowerCase().includes("aprova")) {
@@ -171,7 +177,12 @@ async function responderPrompt(socket, id, params) {
   }
 
   log("a enviar a resposta do turno:", resposta);
-  enviar(socket, nota(sessionId, { sessionUpdate: "tool_call_update", toolCallId: "tool-1", status: "completed" }));
+  enviar(socket, nota(sessionId, {
+    sessionUpdate: "tool_call_update",
+    toolCallId: "tool-1",
+    status: "completed",
+    content: [{ type: "content", content: { type: "text", text: "ola do mock" } }],
+  }));
   for (const parte of [resposta.slice(0, 12), resposta.slice(12)]) {
     if (parte) {
       enviar(socket, nota(sessionId, { sessionUpdate: "agent_message_chunk", content: { type: "text", text: parte } }));
@@ -179,7 +190,15 @@ async function responderPrompt(socket, id, params) {
   }
 
   s.events.push({ role: "user", text: texto });
-  s.events.push({ role: "tool", text: "bash", toolId: "tool-1", estado: "completed", done: true });
+  s.events.push({
+    role: "tool",
+    text: "bash",
+    toolId: "tool-1",
+    estado: "completed",
+    done: true,
+    entrada: "echo ola do mock",
+    saida: "ola do mock",
+  });
   s.events.push({ role: "assistant", text: resposta });
   s.preview = resposta;
   s.turns = [{ turn: 1, steps: 1, tools: 1, ms: 1200, reason: "completed" }];

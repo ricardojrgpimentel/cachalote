@@ -3,8 +3,11 @@ package dev.ricardopimentel.cachalote
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertCountEquals
@@ -354,6 +357,55 @@ class InterfaceTest {
         compose.onNodeWithText("ICU 78").assertIsDisplayed()
         compose.onNodeWithText("Unicode License V3 · https://icu.unicode.org").assertIsDisplayed()
         compose.onNodeWithText(lic.texto).assertIsDisplayed()
+    }
+
+    // ---- actividade agrupada: ferramentas, pensamentos e detalhes ----
+
+    @Test
+    fun as_ferramentas_ficam_num_grupo_fechado_e_abrem_uma_a_uma() {
+        val bloco = BlocoDeAtividade(
+            id = "at-teste",
+            linhas = listOf(
+                ChatLine("tool", "bash", toolId = "c1", done = true, estado = "completed", entrada = "ls -la", saida = "total 0"),
+                ChatLine("thought", "a ver os ficheiros"),
+                ChatLine("tool", "bash", toolId = "c2", done = true, estado = "completed", entrada = "id -u", saida = "0"),
+                ChatLine("tool", "bash", toolId = "c3", done = true, estado = "completed"),
+            ),
+        )
+        compose.setContent {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                GrupoDeAtividade(bloco)
+            }
+        }
+        // Fechado: um cartão só, com o resumo e o chip do estado. Nenhum «bash» solto nem a
+        // frase redundante do pensamento.
+        compose.onNodeWithText("bash · 3 ferramentas").assertIsDisplayed()
+        compose.onNodeWithText("1 pensamento").assertIsDisplayed()
+        compose.onNodeWithText("CONCLUÍDA").assertIsDisplayed()
+        compose.onAllNodesWithText("bash").assertCountEquals(0)
+        compose.onAllNodesWithText("Ver o que ele pensou").assertCountEquals(0)
+
+        // Abre o grupo: a lista completa, com os pensamentos e cada ferramenta.
+        compose.onNodeWithText("bash · 3 ferramentas").performClick()
+        compose.onAllNodesWithText("bash").assertCountEquals(3)
+        compose.onNodeWithText("Pensamento").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Ver o que ele pensou").assertCountEquals(0)
+
+        // Abre uma ferramenta individualmente: vê-se o comando e o resultado dela.
+        compose.onAllNodesWithText("bash")[0].performScrollTo().performClick()
+        compose.onNodeWithText("ENTRADA").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("ls -la").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("SAÍDA").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("total 0").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun o_pensamento_mostra_o_texto_sem_a_frase_redundante() {
+        compose.setContent { BlocoDePensamento("preciso de ver o ecrã") }
+        compose.onNodeWithText("Pensamento").assertIsDisplayed()
+        compose.onAllNodesWithText("Ver o que ele pensou").assertCountEquals(0)
+        compose.onNodeWithText("Pensamento").performClick()
+        compose.onNodeWithText("preciso de ver o ecrã").assertIsDisplayed()
     }
 
     // ---- modo YOLO ----

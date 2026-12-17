@@ -54,8 +54,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.OutlinedTextField
@@ -92,6 +96,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -638,6 +643,275 @@ fun PainelDeAutorizacao(
             fontFamily = Mono,
             color = MaterialTheme.colorScheme.secondary,
         )
+    }
+}
+
+/**
+ * Uma **actividade** do agente fechada num cartão: as dezenas de chamadas `bash` e os pensamentos
+ * de um turno ficam resumidos numa linha, em vez de encherem a conversa de cartões iguais. Abre na
+ * lista completa; cada ferramenta abre depois os seus detalhes.
+ */
+@Composable
+fun GrupoDeAtividade(bloco: BlocoDeAtividade) {
+    val ferramentas = bloco.ferramentas
+    val pensamentos = bloco.pensamentos
+    var aberto by rememberSaveable(bloco.id) { mutableStateOf(bloco.temActiva) }
+
+    val nomes = ferramentas.map { it.text.trim() }.filter { it.isNotBlank() }.distinct()
+    val titulo = when {
+        ferramentas.isNotEmpty() && nomes.size == 1 ->
+            nomes.first() + " · " + pluralStringResource(
+                R.plurals.atividade_ferramentas,
+                ferramentas.size,
+                ferramentas.size,
+            )
+        ferramentas.isNotEmpty() ->
+            pluralStringResource(R.plurals.atividade_ferramentas, ferramentas.size, ferramentas.size)
+        else ->
+            pluralStringResource(R.plurals.atividade_pensamentos, pensamentos.size, pensamentos.size)
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { aberto = !aberto }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (ferramentas.isNotEmpty()) Icons.Filled.Build else Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.size(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        titulo,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (ferramentas.isNotEmpty() && pensamentos.isNotEmpty()) {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.atividade_pensamentos,
+                                pensamentos.size,
+                                pensamentos.size,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                }
+                if (ferramentas.isNotEmpty()) {
+                    when {
+                        bloco.temActiva -> Chip(
+                            stringResource(R.string.ferramenta_a_correr),
+                            MaterialTheme.colorScheme.secondary,
+                        )
+                        bloco.temFalha -> Chip(
+                            stringResource(R.string.ferramenta_falhada),
+                            MaterialTheme.colorScheme.error,
+                        )
+                        bloco.todasConcluidas -> Chip(
+                            stringResource(R.string.ferramenta_concluida),
+                            MaterialTheme.colorScheme.primaryContainer,
+                        )
+                    }
+                }
+                Spacer(Modifier.size(8.dp))
+                Icon(
+                    if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            if (aberto) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    modifier = Modifier.padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    bloco.linhas.forEach { line ->
+                        when (line.role) {
+                            "tool" -> CartaoFerramenta(line)
+                            "thought" -> BlocoDePensamento(line.text)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** O cartão de uma ferramenta: nome em monospace, chip do estado, e os detalhes a pedido. */
+@Composable
+fun CartaoFerramenta(line: ChatLine) {
+    val estado = estadoDaFerramenta(line)
+    val texto: String
+    val cor: Color
+    when (estado) {
+        EstadoDaFerramenta.CONCLUIDA -> {
+            texto = stringResource(R.string.ferramenta_concluida)
+            cor = MaterialTheme.colorScheme.primaryContainer
+        }
+        EstadoDaFerramenta.FALHADA -> {
+            texto = stringResource(R.string.ferramenta_falhada)
+            cor = MaterialTheme.colorScheme.error
+        }
+        EstadoDaFerramenta.A_CORRER -> {
+            texto = stringResource(R.string.ferramenta_a_correr)
+            cor = MaterialTheme.colorScheme.secondary
+        }
+    }
+    val temDetalhe = line.entrada.isNotBlank() || line.saida.isNotBlank()
+    var aberto by rememberSaveable(line.toolId ?: line.text.take(40)) { mutableStateOf(false) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (temDetalhe) Modifier.clickable { aberto = !aberto } else Modifier)
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Filled.Build,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    line.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = Mono,
+                    modifier = Modifier.weight(1f),
+                )
+                Chip(texto, cor)
+                if (temDetalhe) {
+                    Spacer(Modifier.size(6.dp))
+                    Icon(
+                        if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            if (aberto && temDetalhe) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (line.entrada.isNotBlank()) {
+                        Etiqueta(stringResource(R.string.ferramenta_entrada))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            Text(
+                                line.entrada,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = Mono,
+                                modifier = Modifier
+                                    .heightIn(max = 200.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(8.dp),
+                            )
+                        }
+                    }
+                    if (line.saida.isNotBlank()) {
+                        Etiqueta(stringResource(R.string.ferramenta_saida))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            Text(
+                                line.saida,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = Mono,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .heightIn(max = 220.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * O que o agente pensou, **fechado por omissão**.
+ *
+ * O ícone (estrela) e o chevron já dizem que aquilo abre e fecha; a frase «Ver o que ele pensou»
+ * era ruído ao lado deles (notado no S10+ em 2026-12-17). Fica só o rótulo e o chevron.
+ */
+@Composable
+fun BlocoDePensamento(texto: String) {
+    var aberto by rememberSaveable(texto.take(40)) { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { aberto = !aberto }
+                .padding(vertical = 4.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                stringResource(R.string.pensamento),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = stringResource(
+                    if (aberto) R.string.pensamento_esconder else R.string.pensamento_ver,
+                ),
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        if (aberto) {
+            Text(
+                texto,
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp),
+            )
+        }
     }
 }
 

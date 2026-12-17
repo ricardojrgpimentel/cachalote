@@ -152,13 +152,13 @@ const conversa = Buffer.concat([
       },
     },
   }),
-  frame({ type: "tool/call", seq: 6, time: 1791977606010, data: { callId: "call_1", name: "android_status", arguments: "{}" } }),
+  frame({ type: "tool/call", seq: 6, time: 1791977606010, data: { callId: "call_1", name: "android_status", arguments: '{"command":"id -u"}' } }),
   frame({
     type: "tool/result",
     seq: 7,
     time: 1791977606020,
     data: {
-      message: { role: "tool", toolCallId: "call_1", content: [{ type: "text", text: "{}" }], isError: false },
+      message: { role: "tool", toolCallId: "call_1", content: [{ type: "text", text: "0" }], isError: false },
       meta: { title: "Android capabilities" },
     },
   }),
@@ -190,6 +190,8 @@ ok("a resposta do agente (blocos)", hist.events[2].text === "Deixa ver.", hist.e
 ok("o cartão da ferramenta usa o título do resultado", hist.events[3].text === "Android capabilities", hist.events[3].text);
 ok("a ferramenta ficou concluída", hist.events[3].done === true && hist.events[3].estado === "completed",
   hist.events[3].estado + "/" + hist.events[3].done);
+ok("a ferramenta traz o comando (entrada)", hist.events[3].entrada === "id -u", hist.events[3].entrada);
+ok("a ferramenta traz o resultado (saida)", hist.events[3].saida === "0", hist.events[3].saida);
 ok("a ferramenta sem resultado fica a correr", hist.events[5].done === false && hist.events[5].estado === "in_progress",
   hist.events[5].estado + "/" + hist.events[5].done);
 ok("o stream antigo (assistant/attempt) entra", hist.events[4].text === "está tudo bem", hist.events[4].text);

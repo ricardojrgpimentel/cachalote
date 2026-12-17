@@ -56,7 +56,10 @@ class SessionStore(private val context: Context) {
                     .put("role", l.role)
                     .put("text", l.text)
                     .put("toolId", l.toolId ?: JSONObject.NULL)
-                    .put("done", l.done),
+                    .put("done", l.done)
+                    .put("estado", l.estado ?: JSONObject.NULL)
+                    .put("entrada", l.entrada)
+                    .put("saida", l.saida),
             )
         }
         val obj = JSONObject()
@@ -86,6 +89,9 @@ class SessionStore(private val context: Context) {
                         text = o.optString("text", ""),
                         toolId = o.optString("toolId").takeIf { it.isNotBlank() && it != "null" },
                         done = o.optBoolean("done", false),
+                        estado = o.optString("estado").takeIf { it.isNotBlank() && it != "null" },
+                        entrada = o.optString("entrada").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                        saida = o.optString("saida").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
                     ),
                 )
             }

@@ -30,7 +30,7 @@ class HistoricoTest {
           "events": [
             {"role": "user", "text": "vê o estado"},
             {"role": "thought", "text": "vou chamar a ferramenta"},
-            {"role": "tool", "text": "Android capabilities", "toolId": "call_1", "estado": "completed", "done": true},
+            {"role": "tool", "text": "Android capabilities", "toolId": "call_1", "estado": "completed", "done": true, "entrada": "id -u", "saida": "0"},
             {"role": "assistant", "text": "está tudo bem"},
             {"role": "tool", "text": "android_tap", "toolId": "call_2", "estado": "in_progress", "done": false},
             {"role": "", "text": "sem papel não entra"},
@@ -48,6 +48,8 @@ class HistoricoTest {
         assertEquals("call_1", h.linhas[2].toolId)
         assertEquals("completed", h.linhas[2].estado)
         assertTrue(h.linhas[2].done)
+        assertEquals("id -u", h.linhas[2].entrada)
+        assertEquals("0", h.linhas[2].saida)
         assertFalse(h.linhas[4].done)
         assertEquals("in_progress", h.linhas[4].estado)
     }

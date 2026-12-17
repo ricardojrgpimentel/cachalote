@@ -35,6 +35,8 @@ object Historico {
                     toolId = o.optString("toolId").takeIf { it.isNotBlank() && it != "null" },
                     done = o.optBoolean("done", false),
                     estado = o.optString("estado").takeIf { it.isNotBlank() && it != "null" },
+                    entrada = o.optString("entrada").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                    saida = o.optString("saida").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
                 ),
             )
         }

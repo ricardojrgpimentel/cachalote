@@ -131,7 +131,8 @@ Testes repetíveis (protegem a tua chave: guardam e repõem o `.env`):
 Os cenários que precisam de chave são **saltados** (não falham) quando ela não existe. O ensaio
 tira uma fotografia às conversas antes e apaga só as que nasceram nele; não mexe na chave, no
 modo, nas capacidades nem no arranque com o telefone. O `force-stop` do arranque frio desliga o
-serviço de acessibilidade — a app avisa e tem o botão **Ligar** em Ajustes → Acessibilidade.
+serviço de acessibilidade — nos modos root e Shizuku a app volta a ligá-lo sozinha; no modo
+embutido avisa e tem o botão **Ligar** (e a faixa pode ser dispensada) em Ajustes → Acessibilidade.
 
 ### E2E sem AI, com um daemon falso
 

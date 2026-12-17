@@ -102,6 +102,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("a11yJaEsteveLigada", false)
         set(v) = sp.edit().putBoolean("a11yJaEsteveLigada", v).apply()
 
+    /** O utilizador dispensou a faixa «a acessibilidade está desligada». Limpa-se quando volta a ligar. */
+    var a11yAvisoDispensado: Boolean
+        get() = sp.getBoolean("a11yAvisoDispensado", false)
+        set(v) = sp.edit().putBoolean("a11yAvisoDispensado", v).apply()
+
     var workspace: String
         get() = sp.getString("workspace", RootShell.BASE + "/home/ws")!!
         set(v) = sp.edit().putString("workspace", v).apply()

@@ -222,12 +222,48 @@ const LIMITE_TEXTO_LIDO = 16 * 1024 * 1024; // texto descomprimido que se chega 
 const LIMITE_EVENTOS = 300; // igual ao que o `SessionStore` da app guarda
 const LIMITE_BYTES_EVENTOS = 512 * 1024;
 const LIMITE_POR_PAPEL = { user: 8000, assistant: 32000, thought: 6000, tool: 200 };
+const LIMITE_DETALHE = 4000;
 
 /** Corta o texto de um evento ao que faz sentido mostrar, marcando que se cortou. */
 function cortarTexto(role, texto) {
   const limite = LIMITE_POR_PAPEL[role] ?? 8000;
   if (texto.length <= limite) return texto;
   return texto.slice(0, limite) + "…";
+}
+
+function cortarDetalhe(texto) {
+  const t = String(texto ?? "").trim();
+  if (t.length <= LIMITE_DETALHE) return t;
+  return t.slice(0, LIMITE_DETALHE) + "…";
+}
+
+/** Os argumentos de uma ferramenta: o comando do bash quando existe, senão JSON legível. */
+function formatarEntrada(args) {
+  const bruto = String(args ?? "").trim();
+  if (!bruto) return "";
+  try {
+    const obj = JSON.parse(bruto);
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      for (const chave of ["command", "cmd", "code", "script", "path", "file_path"]) {
+        if (typeof obj[chave] === "string" && obj[chave].trim()) return cortarDetalhe(obj[chave]);
+      }
+      return cortarDetalhe(JSON.stringify(obj, null, 2));
+    }
+  } catch {
+    // argumentos que não são JSON: mostra-se o texto em bruto
+  }
+  return cortarDetalhe(bruto);
+}
+
+/** O texto de uma mensagem de resultado de ferramenta (o `content` do motor). */
+function textoDoResultado(mensagem) {
+  const blocos = Array.isArray(mensagem && mensagem.content) ? mensagem.content : [];
+  const partes = [];
+  for (const bloco of blocos) {
+    if (typeof bloco === "string") partes.push(bloco);
+    else if (bloco && typeof bloco.text === "string") partes.push(bloco.text);
+  }
+  return cortarDetalhe(partes.filter(Boolean).join("\n"));
 }
 
 /**
@@ -324,7 +360,15 @@ function historicoSessao(dshHome, id, opts = {}) {
     if (registo.type === "tool/call") {
       const callId = String(data.callId || "");
       const nome = String(data.name || "").trim() || "ferramenta";
-      const cartao = { role: "tool", text: cortarTexto("tool", nome), toolId: callId, estado: "in_progress", done: false };
+      const cartao = {
+        role: "tool",
+        text: cortarTexto("tool", nome),
+        toolId: callId,
+        estado: "in_progress",
+        done: false,
+        entrada: formatarEntrada(data.arguments),
+        saida: "",
+      };
       eventos.push(cartao);
       totalEventos += 1;
       if (callId) ferramentas.set(callId, cartao);
@@ -339,6 +383,8 @@ function historicoSessao(dshHome, id, opts = {}) {
       cartao.done = true;
       const nome = data.meta && data.meta.title;
       if (typeof nome === "string" && nome.trim()) cartao.text = cortarTexto("tool", nome.trim());
+      const resultado = textoDoResultado(mensagem);
+      if (resultado) cartao.saida = resultado;
       continue;
     }
   }
@@ -350,9 +396,13 @@ function historicoSessao(dshHome, id, opts = {}) {
     truncado = true;
   }
   const limiteBytes = Math.max(4096, opts.maxBytes ?? LIMITE_BYTES_EVENTOS);
-  let bytes = eventos.reduce((n, e) => n + e.text.length + 40, 0);
+  let bytes = eventos.reduce(
+    (n, e) => n + e.text.length + (e.entrada ? e.entrada.length : 0) + (e.saida ? e.saida.length : 0) + 60,
+    0,
+  );
   while (bytes > limiteBytes && eventos.length > 20) {
-    bytes -= eventos.shift().text.length + 40;
+    const fora = eventos.shift();
+    bytes -= fora.text.length + (fora.entrada ? fora.entrada.length : 0) + (fora.saida ? fora.saida.length : 0) + 60;
     truncado = true;
   }
 

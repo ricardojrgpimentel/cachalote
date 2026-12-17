@@ -571,4 +571,15 @@
     <string name="yolo_ligar_texto">From now on the agent approves on its own everything it asks for, including commands outside the allowed areas, with the engine\'s power. If something goes wrong, nothing stops it. You can turn it off here at any time.</string>
     <string name="yolo_ligar_confirmar">Turn on YOLO</string>
     <string name="autorizacao_automatica">approved automatically (YOLO): %1$s</string>
+    <string name="ferramenta_entrada">Input</string>
+    <string name="ferramenta_saida">Output</string>
+    <plurals name="atividade_ferramentas">
+        <item quantity="one">%d tool</item>
+        <item quantity="other">%d tools</item>
+    </plurals>
+    <plurals name="atividade_pensamentos">
+        <item quantity="one">%d thought</item>
+        <item quantity="other">%d thoughts</item>
+    </plurals>
+    <string name="dispensar_aviso">Dismiss warning</string>
 </resources>

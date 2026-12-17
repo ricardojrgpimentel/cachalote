@@ -77,6 +77,10 @@ data class ChatLine(
     // que o cartão da ferramenta mostra no chip — antes isto ia colado ao texto («  [completed]»)
     // e não dava para desenhar nada de jeito.
     val estado: String? = null,
+    // O que a ferramenta recebeu (comando/argumentos) e o que devolveu, para abrir no cartão.
+    // Fica à parte do título para a lista poder mostrar só «bash» e o detalhe só a pedido.
+    val entrada: String = "",
+    val saida: String = "",
 )
 
 /**
@@ -295,6 +299,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     var a11yAviso by mutableStateOf(false)
 
+    /** Uma só tentativa automática por processo, para não chamar `su` em ciclo se falhar. */
+    private val a11yAutoTentada = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun dispensarAvisoAcessibilidade() {
+        Prefs(getApplication()).a11yAvisoDispensado = true
+        a11yAviso = false
+    }
+
+    /**
+     * Liga a acessibilidade sem passar pelas Definições quando há root (ou Shizuku autorizado).
+     * No modo embutido não há privilégio: fica a faixa com o botão «Ligar».
+     */
+    private suspend fun tentarLigarAcessibilidadeAutomatica() {
+        if (!wizardConcluido || CachaloteAccessibilityService.isEnabled()) return
+        val modo = modeKind
+        if (modo != DaemonController.Mode.DAEMON && modo != DaemonController.Mode.SHIZUKU) return
+        if (modo == DaemonController.Mode.SHIZUKU && !ShizukuBridge.hasPermission()) return
+        if (!a11yAutoTentada.compareAndSet(false, true)) return
+        val ctx = getApplication<Application>()
+        val r = if (modo == DaemonController.Mode.DAEMON) {
+            Acessibilidade.ligarComRoot(ctx)
+        } else {
+            Acessibilidade.ligarComShizuku(ctx)
+        }
+        if (r.isSuccess) {
+            // O Android liga o serviço logo depois do `settings put`, mas não no mesmo instante.
+            repeat(10) {
+                kotlinx.coroutines.delay(300)
+                if (CachaloteAccessibilityService.isEnabled()) {
+                    accessibilityOn = true
+                    a11yAviso = false
+                    Prefs(ctx).a11yJaEsteveLigada = true
+                    return
+                }
+            }
+        }
+    }
+
     /** Que motor está em uso: daemon com root, daemon via Shizuku, ou motor embutido. */
     var modeKind by mutableStateOf(controller.mode)
     val embeddedMode: Boolean get() = modeKind == DaemonController.Mode.EMBEDDED
@@ -491,6 +533,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             runCatching { refreshStatus() }
             runCatching { run("chave") { refreshKeyStatus() } }
+            runCatching { tentarLigarAcessibilidadeAutomatica() }
         ShizukuBridge.init(app)
         refreshCapabilities()
         }
@@ -1267,6 +1310,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     update.optString("title", "ferramenta"),
                     update.optString("toolCallId"),
                     estado = update.optString("status").ifBlank { "in_progress" },
+                    // O ACP manda os argumentos em `rawInput` (no bash, o comando). Guardá-lo é o
+                    // que deixa abrir cada ferramenta no grupo e ver o que ela correu.
+                    entrada = formatarEntradaDaFerramenta(update.opt("rawInput")),
                 ),
             )
             "tool_call_update" -> {
@@ -1275,11 +1321,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (idx >= 0) {
                     val old = transcript[idx]
                     val status = update.optString("status", "")
+                    val saida = textoDaSaidaDaFerramenta(update.optJSONArray("content"))
                     // O estado passa a ser campo próprio (o cartão mostra-o no chip), em vez de
-                    // texto colado ao nome da ferramenta.
+                    // texto colado ao nome da ferramenta. O resultado chega aqui, no fim.
                     transcript[idx] = old.copy(
                         estado = status.ifBlank { old.estado },
                         done = status == "completed" || status == "failed",
+                        saida = saida.ifBlank { old.saida },
                     )
                 }
             }
@@ -1924,8 +1972,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // A faixa do campo de escrita (ROADMAP G5): só para quem já a teve ligada — os
                 // outros fizeram uma escolha, não perderam nada.
                 val p = Prefs(getApplication())
-                if (agora) p.a11yJaEsteveLigada = true
-                a11yAviso = !agora && p.a11yJaEsteveLigada
+                if (agora) {
+                    p.a11yJaEsteveLigada = true
+                    if (p.a11yAvisoDispensado) p.a11yAvisoDispensado = false
+                    // Se voltar a cair mais tarde, vale a pena tentar outra vez automatizar.
+                    a11yAutoTentada.set(false)
+                }
+                a11yAviso = !agora && p.a11yJaEsteveLigada && !p.a11yAvisoDispensado
+                if (!agora) runCatching { tentarLigarAcessibilidadeAutomatica() }
                 if (vigia.observar(agora) != null) {
                     val app = getApplication<Application>()
                     transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.acessibilidade_caiu)))

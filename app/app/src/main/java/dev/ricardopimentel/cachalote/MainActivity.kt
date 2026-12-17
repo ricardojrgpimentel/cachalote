@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -1866,59 +1867,6 @@ private fun CartaoDeMensagem(line: ChatLine) {
     }
 }
 
-/** O cartão de uma ferramenta: nome em monospace, chip do estado, à maneira do design. */
-@Composable
-private fun CartaoFerramenta(line: ChatLine) {
-    val estado = line.estado.orEmpty()
-    val texto: String
-    val cor: Color
-    when {
-        estado.startsWith("completed") -> {
-            texto = stringResource(R.string.ferramenta_concluida)
-            cor = MaterialTheme.colorScheme.primaryContainer
-        }
-        estado.startsWith("failed") -> {
-            texto = stringResource(R.string.ferramenta_falhada)
-            cor = MaterialTheme.colorScheme.error
-        }
-        // Linhas antigas (retomadas de uma sessão gravada antes de o estado ser campo próprio):
-        // só se sabe se acabaram. Sem isto ficavam eternamente «a correr».
-        estado.isBlank() && line.done -> {
-            texto = stringResource(R.string.ferramenta_concluida)
-            cor = MaterialTheme.colorScheme.primaryContainer
-        }
-        else -> {
-            texto = stringResource(R.string.ferramenta_a_correr)
-            cor = MaterialTheme.colorScheme.secondary
-        }
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Filled.Build,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.size(8.dp))
-            Text(
-                line.text,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = Mono,
-                modifier = Modifier.weight(1f),
-            )
-            Chip(texto, cor)
-        }
-    }
-}
-
 @Composable
 private fun KeyScreen(vm: MainViewModel) {
     var value by remember { mutableStateOf("") }
@@ -2069,35 +2017,56 @@ private fun ConversaScreen(vm: MainViewModel) {
         // continua à vista na linha técnica do cabeçalho, que já o mostrava.
         Divider()
 
+        // As ferramentas e os pensamentos seguidos formam uma actividade só: uma conversa com 54
+        // passos deixava 54 cartões «bash concluída» seguidos. O grupo fecha essa parede num cartão
+        // e abre na lista completa; cada ferramenta abre depois os seus detalhes.
+        val linhasConversa = vm.transcript.toList()
+        val itensConversa = remember(linhasConversa) { agruparAtividade(linhasConversa) }
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            itemsIndexed(vm.transcript) { i, line ->
-                when (line.role) {
-                    // A ferramenta tem cartão próprio (nome em monospace + chip do estado), como no
-                    // design; o pensamento e as notas do sistema ficam discretos, sem cartão.
-                    "tool" -> CartaoFerramenta(line)
-                    // O erro mais recente traz o «Tentar novamente» do design: repete o último
-                    // prompt do utilizador (é o que se quer depois de um turno que falhou).
-                    "error" -> {
-                        CartaoDeMensagem(line)
-                        val ultimo = vm.transcript.lastOrNull { it.role == "user" }?.text
-                        if (i == vm.transcript.lastIndex && !vm.busy && !ultimo.isNullOrBlank()) {
-                            TextButton(onClick = { vm.send(ultimo) }) {
-                                Text(stringResource(R.string.tentar_novamente))
+            items(
+                itensConversa,
+                key = {
+                    when (it) {
+                        is ItemDoTranscript.Simples -> "l-${it.indice}"
+                        is ItemDoTranscript.Atividade -> it.bloco.id
+                    }
+                },
+            ) { item ->
+                when (item) {
+                    is ItemDoTranscript.Atividade -> GrupoDeAtividade(item.bloco)
+                    is ItemDoTranscript.Simples -> {
+                        val i = item.indice
+                        val line = item.line
+                        when (line.role) {
+                            // Uma ferramenta ou um pensamento só aparecem isolados quando não há
+                            // ferramenta nenhuma à volta (ver `agruparAtividade`).
+                            "tool" -> CartaoFerramenta(line)
+                            // O erro mais recente traz o «Tentar novamente» do design: repete o
+                            // último prompt do utilizador (é o que se quer depois de um turno que
+                            // falhou).
+                            "error" -> {
+                                CartaoDeMensagem(line)
+                                val ultimo = vm.transcript.lastOrNull { it.role == "user" }?.text
+                                if (i == vm.transcript.lastIndex && !vm.busy && !ultimo.isNullOrBlank()) {
+                                    TextButton(onClick = { vm.send(ultimo) }) {
+                                        Text(stringResource(R.string.tentar_novamente))
+                                    }
+                                }
                             }
+                            "thought" -> BlocoDePensamento(line.text)
+                            "system" -> Text(
+                                line.text,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            )
+                            else -> CartaoDeMensagem(line)
                         }
                     }
-                    "thought" -> BlocoDePensamento(line.text)
-                    "system" -> Text(
-                        line.text,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                    )
-                    else -> CartaoDeMensagem(line)
                 }
             }
             // «A trabalhar…» no fundo da conversa, enquanto o agente tem um turno a correr: é o
@@ -2166,6 +2135,17 @@ private fun ConversaScreen(vm: MainViewModel) {
                         )
                     }
                 }) { Text(stringResource(R.string.acessibilidade_ligar)) }
+                IconButton(
+                    onClick = { vm.dispensarAvisoAcessibilidade() },
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.dispensar_aviso),
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
         BarraDeInput(vm, input) { input = it }
@@ -2291,68 +2271,6 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
                     },
                 )
             }
-        }
-    }
-}
-
-/**
- * O que o agente pensou, **fechado por omissão**.
- *
- * O design já o pedia («reasoning blocks: muted italic text with a small sparkle glyph and a chevron
- * to collapse them») e o autor confirmou-o com um caso concreto: a um «olá» respondia com uma
- * resposta curta e um bloco enorme de pensamento à frente dela, que empurrava a resposta para fora
- * do ecrã. Fechado, mostra-se o que é e quanto ocupa; aberto, mostra-se tudo.
- */
-@Composable
-private fun BlocoDePensamento(texto: String) {
-    var aberto by rememberSaveable(texto.take(40)) { mutableStateOf(false) }
-    val linhas = texto.count { it == '\n' } + 1
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { aberto = !aberto }
-                .padding(vertical = 4.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                Icons.Filled.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                stringResource(R.string.pensamento),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Text(
-                stringResource(
-                    if (aberto) R.string.pensamento_esconder else R.string.pensamento_ver,
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = stringResource(
-                    if (aberto) R.string.pensamento_esconder else R.string.pensamento_ver,
-                ),
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        if (aberto) {
-            Text(
-                texto,
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp),
-            )
         }
     }
 }
