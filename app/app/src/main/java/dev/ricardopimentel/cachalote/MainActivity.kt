@@ -303,12 +303,12 @@ private fun Header(vm: MainViewModel, busy: Boolean) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // A marca do design (baleia a mergulhar): o mesmo vector de design/logo/marca.svg.
+                // A marca do design (cachalote facetado): o mesmo vector de design/logo/marca.svg.
                 Icon(
                     painter = painterResource(R.drawable.ic_marca),
                     contentDescription = null,
                     tint = Color.Unspecified,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.width(42.dp).height(24.dp),
                 )
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 // O chip do design («ON-DEVICE»): diz, de relance, como o motor está a correr.

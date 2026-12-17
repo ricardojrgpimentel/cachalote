@@ -1,30 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Marca do Cachalote: o cachalote geométrico (facetado) a emergir sob a linha de superfície.
-     Vector do Google Stitch («Cachalote Brandmark Geométrico»); sem fundo e em `currentColor`
-     para poder ser usado em qualquer cor. O olho é um corte transparente (evenodd).
-     O teal do sistema é #38efc2 e o fundo #0c141d. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="Cachalote">
+<!-- Marca do Cachalote: o cachalote facetado (low-poly) do Stitch («Cachalote Logo · Facetado»).
+     Sem fundo, com os planos em tons de teal/ciano do sistema. viewBox 1128x556 (proporção 2,03:1).
+     Os polígonos sobrepõem-se ~2% para não abrir riscos entre facetas. O mesmo desenho está em
+     app/app/src/main/res/drawable/ic_marca.xml e nos ícones do lançador. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 556" fill="none" role="img" aria-label="Cachalote">
   <title>Cachalote</title>
-  <rect x="96" y="140" width="320" height="18" rx="9" fill="currentColor"/>
-  <path fill="currentColor" fill-rule="evenodd" d="M 120 250
-           C 120 236 130 230 144 230
-           L 300 230
-           C 340 230 370 252 392 278
-           C 414 250 442 236 470 230
-           C 460 270 450 300 466 336
-           C 434 328 408 314 382 296
-           C 352 320 320 332 278 332
-           L 210 332
-           C 202 332 196 326 198 318
-           C 200 310 208 304 216 304
-           L 260 304
-           C 266 304 270 299 268 293
-           C 264 282 250 278 240 278
-           L 140 278
-           C 126 278 120 268 120 250 Z
-           M 173 254
-           C 173 250.134 176.134 247 180 247
-           C 183.866 247 187 250.134 187 254
-           C 187 257.866 183.866 261 180 261
-           C 176.134 261 173 257.866 173 254 Z"/>
+  <path d="M 851,15 L 856,11 L 864,11 L 913,36 L 917,40 L 917,44 L 904,125 L 896,125 L 864,85 L 856,72 L 851,52 Z" fill="#4bdaed" stroke="#4bdaed" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 868,12 L 896,32 L 872,32 L 868,24 Z" fill="#8ef8ef" stroke="#8ef8ef" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 1088,56 L 1096,48 L 1120,36 L 1124,36 L 1124,44 L 1120,68 L 1088,68 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 899,96 L 904,80 L 916,47 L 920,39 L 924,39 L 948,47 L 961,60 L 965,68 L 961,88 L 940,109 L 920,125 L 908,125 L 899,100 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 1008,60 L 1012,56 L 1057,56 L 1044,64 L 1012,64 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 962,88 L 1060,55 L 1085,55 L 1105,84 L 1105,92 L 1089,112 L 1073,120 L 999,149 L 975,137 L 962,92 Z" fill="#279995" stroke="#279995" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 992,84 L 996,68 L 1004,59 L 1045,68 L 1037,88 L 1032,96 L 1012,116 L 1004,116 L 1000,112 L 996,104 L 992,92 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 802,229 L 937,111 L 961,90 L 965,103 L 953,135 L 920,205 L 912,217 L 904,225 L 818,233 L 810,233 Z" fill="#8ef8ef" stroke="#8ef8ef" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 854,282 L 965,94 L 973,94 L 993,143 L 993,151 L 899,314 L 895,314 Z" fill="#176764" stroke="#176764" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 53,124 L 57,119 L 73,119 L 110,124 L 224,140 L 334,156 L 412,168 L 416,172 L 408,177 L 77,177 Z" fill="#8ef8ef" stroke="#8ef8ef" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M -1,164 L 3,160 L 52,123 L 60,127 L 64,131 L 72,152 L 77,164 L 77,180 L 72,188 L 64,197 L 60,197 L 32,184 L 11,172 Z" fill="#60f8cb" stroke="#60f8cb" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M -1,167 L 4,167 L 57,195 L 61,199 L 61,208 L 52,224 L 16,293 L 4,310 L -1,310 Z" fill="#4bdaed" stroke="#4bdaed" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 63,195 L 72,183 L 76,179 L 439,170 L 459,175 L 529,260 L 512,277 L 443,326 L 418,342 L 337,342 L 304,326 L 133,236 L 72,203 Z" fill="#3be8b4" stroke="#3be8b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 458,175 L 467,175 L 658,183 L 658,188 L 650,196 L 601,224 L 540,257 L 532,261 L 528,261 L 499,232 L 462,192 L 458,183 Z" fill="#8ef8ef" stroke="#8ef8ef" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 534,260 L 546,252 L 660,183 L 668,179 L 673,179 L 717,223 L 730,285 L 730,297 L 726,301 L 722,301 L 673,293 L 566,272 L 546,268 L 538,264 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 49,377 L 61,205 L 65,201 L 77,205 L 151,242 L 261,299 L 346,344 L 367,356 L 379,364 L 412,446 L 412,450 L 330,450 L 200,446 L 130,442 L 49,381 Z" fill="#176764" stroke="#176764" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M -1,312 L 60,210 L 64,214 L 64,227 L 60,288 L 56,345 L 52,373 L 48,382 L 15,345 L -1,324 Z" fill="#279995" stroke="#279995" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 715,227 L 719,223 L 890,223 L 882,232 L 870,240 L 800,272 L 739,301 L 735,301 L 731,297 L 715,232 Z" fill="#4bdaed" stroke="#4bdaed" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 743,300 L 747,296 L 763,288 L 898,223 L 906,227 L 824,312 L 816,317 L 800,317 L 755,308 L 747,304 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 388,360 L 421,336 L 494,283 L 523,263 L 527,263 L 735,299 L 800,316 L 812,320 L 800,324 L 735,344 L 629,377 L 547,401 L 543,401 L 433,393 L 388,369 Z" fill="#176764" stroke="#176764" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 803,337 L 811,320 L 848,288 L 856,284 L 872,284 L 880,288 L 884,292 L 893,304 L 897,316 L 888,328 L 880,337 Z" fill="#134d50" stroke="#134d50" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 554,400 L 713,351 L 807,322 L 815,322 L 794,351 L 725,437 L 705,441 L 680,445 L 652,449 L 619,453 L 607,453 L 558,408 L 554,404 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 735,425 L 743,413 L 776,372 L 804,339 L 824,335 L 878,335 L 878,339 L 853,356 L 820,376 L 747,421 L 739,425 Z" fill="#176764" stroke="#176764" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 335,400 L 343,392 L 380,363 L 388,363 L 433,392 L 449,404 L 461,445 L 461,449 L 424,449 L 412,445 L 363,420 L 339,404 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 447,392 L 456,375 L 460,371 L 464,371 L 496,432 L 513,465 L 513,469 L 472,428 L 447,400 Z" fill="#279995" stroke="#279995" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 468,376 L 500,392 L 513,404 L 492,429 L 472,392 L 468,384 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 83,384 L 233,384 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 503,391 L 507,387 L 539,399 L 580,416 L 588,420 L 617,464 L 641,505 L 641,513 L 637,513 L 503,395 Z" fill="#8ef8ef" stroke="#8ef8ef" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 103,416 L 147,412 L 213,408 L 254,408 L 254,412 L 249,416 L 213,424 L 192,428 L 127,440 L 123,440 L 111,436 L 103,428 Z" fill="#3be8b4" stroke="#3be8b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 499,435 L 503,419 L 511,411 L 523,411 L 548,423 L 576,443 L 601,468 L 650,521 L 654,529 L 646,533 L 625,533 L 605,529 L 593,525 L 544,496 L 531,488 L 515,472 L 499,439 Z" fill="#31d4b4" stroke="#31d4b4" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 415,476 L 481,476 L 493,488 L 464,496 L 428,500 L 419,492 L 415,484 Z" fill="#103c49" stroke="#103c49" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 431,500 L 439,496 L 480,492 L 492,492 L 501,496 L 501,504 L 488,516 L 468,528 L 460,528 L 443,516 Z" fill="#134d50" stroke="#134d50" stroke-width="5.6" stroke-linejoin="round"/>
+  <path d="M 472,528 L 476,524 L 496,512 L 500,512 L 508,524 L 504,540 L 500,544 L 480,544 L 472,536 Z" fill="#176764" stroke="#176764" stroke-width="5.6" stroke-linejoin="round"/>
 </svg>

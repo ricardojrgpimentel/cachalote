@@ -7,8 +7,8 @@
 # numa primeira versão, de dois desenhos diferentes (o ecrã do ícone e a folha de marca) e via-se.
 # Agora o SVG é a fonte única e este script deriva o raster dele.
 #
-# O ImageMagick não resolve `currentColor` fora de CSS → fixa-se o teal do sistema. A linha de
-# superfície já é um `<rect>` arredondado no SVG (a marca geométrica do Stitch).
+# O ImageMagick não resolve `currentColor` fora de CSS → fixa-se o teal do sistema se o SVG o
+# usar; a marca facetada actual já traz as cores explícitas por faceta.
 set -uo pipefail
 WS="$(cd "$(dirname "$0")/.." && pwd)"
 SVG="$WS/design/logo/marca.svg"

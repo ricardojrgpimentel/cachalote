@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -80,7 +81,7 @@ fun Assistente(vm: MainViewModel, onConcluir: () -> Unit) {
                 painter = painterResource(R.drawable.ic_marca),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier.width(48.dp).height(26.dp),
             )
             Spacer(Modifier.size(10.dp))
             Column(modifier = Modifier.weight(1f)) {

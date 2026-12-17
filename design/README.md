@@ -56,15 +56,16 @@ licenças*) e a atribuição em [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICE
 
 ## Logo e ícone
 
-A marca é uma **baleia (cachalote) geométrica/facetada a emergir sob a linha de superfície** — o
-mergulho autónomo em profundidade técnica e o regresso com o que encontrou. O desenho actual veio
-do Stitch («Cachalote Brandmark Geométrico»), com a linha de superfície e o olho em corte. Sem gradientes, geométrica, legível a 48 px.
+A marca é um **cachalote facetado (low-poly)** em tons de teal/ciano — o mergulho autónomo em
+profundidade técnica e o regresso com o que encontrou. O desenho actual veio do Stitch
+(«Cachalote Logo · Facetado»), com planos geométricos, sem gradientes e legível a 48 px.
 
 A marca existe em dois formatos: **raster** (`marca.png`, para o ícone, onde o Android quer PNG) e
-**vector** (`marca.svg`, para tudo o resto). O vector veio do SVG do «Cachalote Brandmark
-Geométrico» do Stitch (`viewBox 0 0 512 512`, sem fundo e em `currentColor`, com o olho em corte
-`evenodd`); a folha de marca em `folha-de-marca.html` usa a mesma geometria. O mesmo path está em
-`app/app/src/main/res/drawable/ic_marca.xml` (o cabeçalho da app usa-o) e nos ícones do lançador.
+**vector** (`marca.svg`, para tudo o resto). O vector tem `viewBox 0 0 1128 556`, sem fundo e com
+os planos em tons de teal/ciano (`#3be8b4`, `#176764`, `#8ef8ef`, `#4bdaed`, …); cada faceta
+sobrepõe-se ligeiramente à vizinha para não abrir riscos. A folha de marca em `folha-de-marca.html`
+usa a mesma geometria. O mesmo desenho está em `app/app/src/main/res/drawable/ic_marca.xml` (o
+cabeçalho da app usa-o) e nos ícones do lançador.
 
 **Uma só marca.** Numa primeira versão o ícone do lançador e a marca dentro da app saíram de dois
 desenhos diferentes (o ecrã do ícone e a folha de marca) — e notava-se. Agora o `marca.svg` é a
@@ -74,8 +75,8 @@ fonte única: o raster deriva-se dele e o ícone deriva-se do raster.
 ./tools/make-logo-png.sh     # marca.svg → design/logo/marca.png (vector → raster)
 ```
 
-(Duas manhas do ImageMagick, necessárias e documentadas no script: não resolve `currentColor` nem
-desenha `<line>` com `stroke`.)
+(O ImageMagick não resolve `currentColor` fora de CSS; o script fixa o teal do sistema caso o SVG
+use `currentColor`. A marca facetada actual já traz as cores explícitas.)
 
 O ícone da app é gerado dela:
 
