@@ -56,13 +56,15 @@ licenças*) e a atribuição em [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICE
 
 ## Logo e ícone
 
-A marca é uma **baleia (cachalote) a mergulhar sob a linha de superfície** — o mergulho autónomo em
-profundidade técnica e o regresso com o que encontrou. Sem gradientes, geométrica, legível a 48 px.
+A marca é uma **baleia (cachalote) geométrica/facetada a emergir sob a linha de superfície** — o
+mergulho autónomo em profundidade técnica e o regresso com o que encontrou. O desenho actual veio
+do Stitch («Cachalote Brandmark Geométrico»), com a linha de superfície e o olho em corte. Sem gradientes, geométrica, legível a 48 px.
 
 A marca existe em dois formatos: **raster** (`marca.png`, para o ícone, onde o Android quer PNG) e
-**vector** (`marca.svg`, para tudo o resto). O vector saiu do próprio HTML da folha de marca — o
-Stitch desenha em SVG, e isso está à vista em `folha-de-marca.html`. O mesmo path está em
-`app/app/src/main/res/drawable/ic_marca.xml` (o cabeçalho da app usa-o).
+**vector** (`marca.svg`, para tudo o resto). O vector veio do SVG do «Cachalote Brandmark
+Geométrico» do Stitch (`viewBox 0 0 512 512`, sem fundo e em `currentColor`, com o olho em corte
+`evenodd`); a folha de marca em `folha-de-marca.html` usa a mesma geometria. O mesmo path está em
+`app/app/src/main/res/drawable/ic_marca.xml` (o cabeçalho da app usa-o) e nos ícones do lançador.
 
 **Uma só marca.** Numa primeira versão o ícone do lançador e a marca dentro da app saíram de dois
 desenhos diferentes (o ecrã do ícone e a folha de marca) — e notava-se. Agora o `marca.svg` é a

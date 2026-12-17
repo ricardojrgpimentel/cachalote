@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Marca do Cachalote em vector: a baleia a mergulhar sob a linha de superfície.
-     Mesma geometria do design/logo/marca.svg (viewBox 100x100). A cor é o acento do sistema. -->
+<!-- Marca do Cachalote (geométrica/facetada): o cachalote sob a linha de superfície.
+     Mesma geometria de design/logo/marca.svg (viewBox 512x512), vinda do Stitch.
+     O olho é um corte (evenOdd) no path da baleia. A cor é o acento do sistema. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="28dp"
     android:height="28dp"
-    android:viewportWidth="100"
-    android:viewportHeight="100">
-    <path
-        android:pathData="M14,24 L86,24"
-        android:strokeColor="#38EFC2"
-        android:strokeWidth="5.5"
-        android:strokeLineCap="round" />
+    android:viewportWidth="512"
+    android:viewportHeight="512">
     <path
         android:fillColor="#38EFC2"
-        android:pathData="M28,69 C23,64 21,52 28,42 C32,37 43,36 54,44 L66,53 L76,43 C78,41 81,42 80,46 L77,56 L82,62 C84,64 82,67 78,66 L67,63 L53,59 C42,56 36,60 33,66 Z" />
+        android:pathData="M96,140 h320 a9,9 0 0,1 9,9 v0 a9,9 0 0,1 -9,9 h-320 a9,9 0 0,1 -9,-9 v0 a9,9 0 0,1 9,-9 z" />
+    <path
+        android:fillColor="#38EFC2"
+        android:fillType="evenOdd"
+        android:pathData="M120,250 C120,236 130,230 144,230 L300,230 C340,230 370,252 392,278 C414,250 442,236 470,230 C460,270 450,300 466,336 C434,328 408,314 382,296 C352,320 320,332 278,332 L210,332 C202,332 196,326 198,318 C200,310 208,304 216,304 L260,304 C266,304 270,299 268,293 C264,282 250,278 240,278 L140,278 C126,278 120,268 120,250 Z M173,254 C173,250.134 176.134,247 180,247 C183.866,247 187,250.134 187,254 C187,257.866 183.866,261 180,261 C176.134,261 173,257.866 173,254 Z" />
 </vector>
