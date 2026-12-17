@@ -109,6 +109,20 @@ private val RE_ITEM = Regex("^\\s*([-*+]|\\d+[.)])\\s+(.*)$")
 private val RE_TITULO = Regex("^(#{1,6})\\s+(.*)$")
 
 /**
+ * Cache pequeno dos últimos textos analisados. Ao rolar uma conversa longa o `LazyColumn` descarta
+ * as bolhas que saem do ecrã e volta a compô-las quando regressam; sem cache cada uma era analisada
+ * outra vez. Limita-se a 32 textos para não guardar a conversa inteira em memória.
+ */
+private val cacheMarkdown = object : LinkedHashMap<String, List<Bloco>>(32, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Bloco>>?): Boolean =
+        size > 32
+}
+
+@Synchronized
+fun analisarMarkdownEmCache(texto: String): List<Bloco> =
+    cacheMarkdown[texto] ?: analisarMarkdown(texto).also { cacheMarkdown[texto] = it }
+
+/**
  * Parte o texto em blocos. Uma cerca de código (```) fica um bloco próprio, com as linhas tal e
  * qual; uma tabela é reconhecida quando a segunda linha é o separador.
  */

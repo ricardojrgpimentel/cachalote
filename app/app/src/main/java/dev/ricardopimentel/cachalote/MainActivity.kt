@@ -131,6 +131,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -1985,11 +1986,28 @@ private fun ConversaScreen(vm: MainViewModel) {
     val listState = rememberLazyListState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
+    // As ferramentas e os pensamentos seguidos formam uma actividade só: uma conversa com 54
+    // passos deixava 54 cartões «bash concluída» seguidos. O grupo fecha essa parede num cartão
+    // e abre na lista completa; cada ferramenta abre depois os seus detalhes.
+    val linhasConversa = vm.transcript.toList()
+    val itensConversa = remember(linhasConversa) { agruparAtividade(linhasConversa) }
+    // Os grupos abertos vivem aqui e não dentro do cabeçalho: os filhos de um grupo aberto são
+    // itens próprios do `LazyColumn`, para centenas de ferramentas não serem compostas de uma vez.
+    val expandidos = remember(vm.sessionId) { mutableStateMapOf<String, Boolean>() }
+    LaunchedEffect(itensConversa) {
+        itensConversa.forEach { item ->
+            if (item is ItemDoTranscript.Atividade && item.bloco.temActiva && expandidos[item.bloco.id] == null) {
+                expandidos[item.bloco.id] = true
+            }
+        }
+    }
+    val entradas = achatarConversa(itensConversa) { bloco -> expandidos[bloco.id] ?: bloco.temActiva }
+
     // Levar a vista ao fim: o último item do transcript — ou o «A trabalhar…», que é o item
     // seguinte enquanto o turno corre. Sem contar com ele, o indicador nascia sempre abaixo da
     // área visível e não se via nada (visto no S10+ em 2026-10-15).
     LaunchedEffect(vm.transcript.size, vm.busy) {
-        val alvo = if (vm.busy) vm.transcript.size else vm.transcript.size - 1
+        val alvo = if (vm.busy) entradas.size else entradas.size - 1
         if (alvo >= 0) listState.animateScrollToItem(alvo)
     }
 
@@ -2017,30 +2035,39 @@ private fun ConversaScreen(vm: MainViewModel) {
         // continua à vista na linha técnica do cabeçalho, que já o mostrava.
         Divider()
 
-        // As ferramentas e os pensamentos seguidos formam uma actividade só: uma conversa com 54
-        // passos deixava 54 cartões «bash concluída» seguidos. O grupo fecha essa parede num cartão
-        // e abre na lista completa; cada ferramenta abre depois os seus detalhes.
-        val linhasConversa = vm.transcript.toList()
-        val itensConversa = remember(linhasConversa) { agruparAtividade(linhasConversa) }
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(
-                itensConversa,
-                key = {
-                    when (it) {
-                        is ItemDoTranscript.Simples -> "l-${it.indice}"
-                        is ItemDoTranscript.Atividade -> it.bloco.id
+                entradas,
+                key = { it.chave },
+                contentType = { entrada ->
+                    when (entrada) {
+                        is EntradaDaLista.CabecalhoDeAtividade -> "cabecalho"
+                        is EntradaDaLista.FilhoDeAtividade -> "filho-${entrada.line.role}"
+                        is EntradaDaLista.Simples -> "linha-${entrada.line.role}"
                     }
                 },
-            ) { item ->
-                when (item) {
-                    is ItemDoTranscript.Atividade -> GrupoDeAtividade(item.bloco)
-                    is ItemDoTranscript.Simples -> {
-                        val i = item.indice
-                        val line = item.line
+            ) { entrada ->
+                when (entrada) {
+                    is EntradaDaLista.CabecalhoDeAtividade -> CabecalhoDeAtividade(
+                        entrada.bloco,
+                        entrada.aberto,
+                        onToggle = { expandidos[entrada.bloco.id] = !entrada.aberto },
+                    )
+                    is EntradaDaLista.FilhoDeAtividade -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+                    ) {
+                        when (entrada.line.role) {
+                            "tool" -> CartaoFerramenta(entrada.line)
+                            "thought" -> BlocoDePensamento(entrada.line.text)
+                        }
+                    }
+                    is EntradaDaLista.Simples -> {
+                        val i = entrada.indice
+                        val line = entrada.line
                         when (line.role) {
                             // Uma ferramenta ou um pensamento só aparecem isolados quando não há
                             // ferramenta nenhuma à volta (ver `agruparAtividade`).

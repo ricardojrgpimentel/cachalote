@@ -372,9 +372,18 @@ class InterfaceTest {
                 ChatLine("tool", "bash", toolId = "c3", done = true, estado = "completed"),
             ),
         )
+        val aberto = androidx.compose.runtime.mutableStateOf(false)
         compose.setContent {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                GrupoDeAtividade(bloco)
+                CabecalhoDeAtividade(bloco, aberto.value) { aberto.value = !aberto.value }
+                if (aberto.value) {
+                    bloco.linhas.forEach { line ->
+                        when (line.role) {
+                            "tool" -> CartaoFerramenta(line)
+                            "thought" -> BlocoDePensamento(line.text)
+                        }
+                    }
+                }
             }
         }
         // Fechado: um cartão só, com o resumo e o chip do estado. Nenhum «bash» solto nem a

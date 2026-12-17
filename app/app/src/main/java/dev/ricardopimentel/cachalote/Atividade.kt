@@ -85,6 +85,53 @@ sealed interface ItemDoTranscript {
     data class Atividade(val bloco: BlocoDeAtividade) : ItemDoTranscript
 }
 
+/** Uma entrada **achatada** para o `LazyColumn`: o grupo aberto vira cabeçalho + filhos virtuais. */
+sealed interface EntradaDaLista {
+    val chave: String
+
+    data class Simples(val indice: Int, val line: ChatLine) : EntradaDaLista {
+        override val chave: String get() = "l-$indice"
+    }
+
+    data class CabecalhoDeAtividade(val bloco: BlocoDeAtividade, val aberto: Boolean) : EntradaDaLista {
+        override val chave: String get() = "a-${bloco.id}"
+    }
+
+    data class FilhoDeAtividade(val blocoId: String, val indice: Int, val line: ChatLine) : EntradaDaLista {
+        override val chave: String get() = "a-$blocoId-f-$indice"
+    }
+}
+
+/**
+ * Achata os grupos abertos em itens próprios do `LazyColumn`.
+ *
+ * Sem isto, um grupo aberto com dezenas de ferramentas vivia dentro de **um** item do
+ * `LazyColumn`: todas as linhas e saídas eram compostas e medidas de uma vez, mesmo as que
+ * estavam fora do ecrã. Assim o `LazyColumn` só compõe as linhas visíveis.
+ */
+fun achatarConversa(
+    itens: List<ItemDoTranscript>,
+    estaAberto: (BlocoDeAtividade) -> Boolean,
+): List<EntradaDaLista> {
+    val saida = ArrayList<EntradaDaLista>()
+    itens.forEach { item ->
+        when (item) {
+            is ItemDoTranscript.Simples -> saida.add(EntradaDaLista.Simples(item.indice, item.line))
+            is ItemDoTranscript.Atividade -> {
+                val bloco = item.bloco
+                val aberto = estaAberto(bloco)
+                saida.add(EntradaDaLista.CabecalhoDeAtividade(bloco, aberto))
+                if (aberto) {
+                    bloco.linhas.forEachIndexed { i, line ->
+                        saida.add(EntradaDaLista.FilhoDeAtividade(bloco.id, i, line))
+                    }
+                }
+            }
+        }
+    }
+    return saida
+}
+
 /**
  * Agrupa cada sequência de ferramentas/pensamentos num [BlocoDeAtividade].
  *

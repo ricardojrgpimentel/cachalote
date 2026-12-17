@@ -59,6 +59,29 @@ class AtividadeTest {
     }
 
     @Test
+    fun um_grupo_fechado_e_um_so_item_e_aberto_divide_os_filhos_no_lazy() {
+        val linhas = listOf(
+            ChatLine("user", "faz isto"),
+            tool("c1"),
+            thought("a pensar"),
+            tool("c2"),
+            ChatLine("assistant", "pronto"),
+        )
+        val agrupados = agruparAtividade(linhas)
+        val fechado = achatarConversa(agrupados) { false }
+        assertEquals(3, fechado.size)
+        assertTrue(fechado[1] is EntradaDaLista.CabecalhoDeAtividade)
+        assertFalse((fechado[1] as EntradaDaLista.CabecalhoDeAtividade).aberto)
+
+        val aberto = achatarConversa(agrupados) { true }
+        assertEquals(6, aberto.size)
+        assertTrue(aberto[1] is EntradaDaLista.CabecalhoDeAtividade)
+        assertTrue((aberto[1] as EntradaDaLista.CabecalhoDeAtividade).aberto)
+        assertEquals(3, aberto.count { it is EntradaDaLista.FilhoDeAtividade })
+        assertTrue(aberto[2].chave.startsWith("a-"))
+    }
+
+    @Test
     fun um_bloco_com_ferramenta_a_correr_ou_falhada_diz_isso() {
         val aCorrer = BlocoDeAtividade("x", listOf(tool("c1", estado = "in_progress", done = false)))
         assertTrue(aCorrer.temActiva)

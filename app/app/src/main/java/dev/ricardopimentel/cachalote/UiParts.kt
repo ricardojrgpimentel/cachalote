@@ -647,15 +647,19 @@ fun PainelDeAutorizacao(
 }
 
 /**
- * Uma **actividade** do agente fechada num cartão: as dezenas de chamadas `bash` e os pensamentos
- * de um turno ficam resumidos numa linha, em vez de encherem a conversa de cartões iguais. Abre na
- * lista completa; cada ferramenta abre depois os seus detalhes.
+ * O cabeçalho de uma **actividade** do agente: as dezenas de chamadas `bash` e os pensamentos de
+ * um turno ficam resumidos numa linha, em vez de encherem a conversa de cartões iguais. O estado
+ * aberto/fechado vive na lista da conversa, para os filhos abertos poderem ser itens próprios do
+ * `LazyColumn` (só as linhas visíveis são compostas e medidas).
  */
 @Composable
-fun GrupoDeAtividade(bloco: BlocoDeAtividade) {
+fun CabecalhoDeAtividade(
+    bloco: BlocoDeAtividade,
+    aberto: Boolean,
+    onToggle: () -> Unit,
+) {
     val ferramentas = bloco.ferramentas
     val pensamentos = bloco.pensamentos
-    var aberto by rememberSaveable(bloco.id) { mutableStateOf(bloco.temActiva) }
 
     val nomes = ferramentas.map { it.text.trim() }.filter { it.isNotBlank() }.distinct()
     val titulo = when {
@@ -676,79 +680,63 @@ fun GrupoDeAtividade(bloco: BlocoDeAtividade) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { aberto = !aberto }
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    if (ferramentas.isNotEmpty()) Icons.Filled.Build else Icons.Filled.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(16.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                if (ferramentas.isNotEmpty()) Icons.Filled.Build else Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.size(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    titulo,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.size(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                if (ferramentas.isNotEmpty() && pensamentos.isNotEmpty()) {
                     Text(
-                        titulo,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        pluralStringResource(
+                            R.plurals.atividade_pensamentos,
+                            pensamentos.size,
+                            pensamentos.size,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
-                    if (ferramentas.isNotEmpty() && pensamentos.isNotEmpty()) {
-                        Text(
-                            pluralStringResource(
-                                R.plurals.atividade_pensamentos,
-                                pensamentos.size,
-                                pensamentos.size,
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                }
-                if (ferramentas.isNotEmpty()) {
-                    when {
-                        bloco.temActiva -> Chip(
-                            stringResource(R.string.ferramenta_a_correr),
-                            MaterialTheme.colorScheme.secondary,
-                        )
-                        bloco.temFalha -> Chip(
-                            stringResource(R.string.ferramenta_falhada),
-                            MaterialTheme.colorScheme.error,
-                        )
-                        bloco.todasConcluidas -> Chip(
-                            stringResource(R.string.ferramenta_concluida),
-                            MaterialTheme.colorScheme.primaryContainer,
-                        )
-                    }
-                }
-                Spacer(Modifier.size(8.dp))
-                Icon(
-                    if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            if (aberto) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(
-                    modifier = Modifier.padding(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    bloco.linhas.forEach { line ->
-                        when (line.role) {
-                            "tool" -> CartaoFerramenta(line)
-                            "thought" -> BlocoDePensamento(line.text)
-                        }
-                    }
                 }
             }
+            if (ferramentas.isNotEmpty()) {
+                when {
+                    bloco.temActiva -> Chip(
+                        stringResource(R.string.ferramenta_a_correr),
+                        MaterialTheme.colorScheme.secondary,
+                    )
+                    bloco.temFalha -> Chip(
+                        stringResource(R.string.ferramenta_falhada),
+                        MaterialTheme.colorScheme.error,
+                    )
+                    bloco.todasConcluidas -> Chip(
+                        stringResource(R.string.ferramenta_concluida),
+                        MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            Icon(
+                if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
@@ -1516,8 +1504,11 @@ internal fun recursoDaFerramenta(nome: String): Int? {
  */
 @Composable
 fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
+    // A análise do markdown faz-se uma vez por texto, não em cada recomposição: ao rolar uma
+    // conversa grande, as bolhas que voltam à composição não voltam a partir o texto todo.
+    val blocos = remember(texto) { analisarMarkdownEmCache(texto) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        analisarMarkdown(texto).forEach { bloco ->
+        blocos.forEach { bloco ->
             when (bloco) {
                 is Bloco.Paragrafo -> Text(
                     spansParaTexto(bloco.spans),
@@ -1596,6 +1587,7 @@ fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
 @Composable
 private fun TabelaDeMarkdown(linhas: List<List<String>>, cor: Color) {
     if (linhas.isEmpty()) return
+    val analisadas = remember(linhas) { linhas.map { r -> r.map { analisarInline(it) } } }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1609,9 +1601,9 @@ private fun TabelaDeMarkdown(linhas: List<List<String>>, cor: Color) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                celulas.forEach { c ->
+                celulas.forEachIndexed { j, _ ->
                     Text(
-                        spansParaTexto(analisarInline(c)),
+                        spansParaTexto(analisadas[i][j]),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (i == 0) cor else MaterialTheme.colorScheme.secondary,
@@ -1623,18 +1615,22 @@ private fun TabelaDeMarkdown(linhas: List<List<String>>, cor: Color) {
     }
 }
 
-/** Junta os pedaços de uma linha num texto com a ênfase de cada um. */
+/** Junta os pedaços de uma linha num texto com a ênfase de cada um (memorizado por pedaços). */
 @Composable
-private fun spansParaTexto(spans: List<Span>): AnnotatedString = buildAnnotatedString {
+private fun spansParaTexto(spans: List<Span>): AnnotatedString {
     val mono = Mono
-    spans.forEach { s ->
-        withStyle(
-            SpanStyle(
-                fontWeight = if (s.negrito) FontWeight.Bold else null,
-                fontStyle = if (s.italico) FontStyle.Italic else null,
-                fontFamily = if (s.codigo) mono else null,
-            ),
-        ) { append(s.texto) }
+    return remember(spans) {
+        buildAnnotatedString {
+            spans.forEach { s ->
+                withStyle(
+                    SpanStyle(
+                        fontWeight = if (s.negrito) FontWeight.Bold else null,
+                        fontStyle = if (s.italico) FontStyle.Italic else null,
+                        fontFamily = if (s.codigo) mono else null,
+                    ),
+                ) { append(s.texto) }
+            }
+        }
     }
 }
 
