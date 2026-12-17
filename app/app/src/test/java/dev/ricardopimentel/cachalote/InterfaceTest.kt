@@ -2,10 +2,11 @@ package dev.ricardopimentel.cachalote
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Memory
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -230,13 +231,13 @@ class InterfaceTest {
         detalhe: String = "fora do sandbox: /sdcard não está nas áreas permitidas",
         opcoes: List<Pair<String, String>> = listOf("once" to "Permitir uma vez", "always" to "Permitir sempre"),
         decidido: (String?) -> Unit = {},
+        altura: Int = 420,
     ) {
-        // O painel vive dentro de um `ModalBottomSheet`, que rola: no teste reproduz-se isso com
-        // uma coluna com scroll (o ecrã do Robolectric é pequeno e o painel é alto). Sem isto, o
-        // «Recusar o turno» e o rodapé ficavam fora da janela e o teste falhava por isso — não por
-        // o painel estar mal.
+        // O painel vive dentro de um `ModalBottomSheet`, que tem altura limitada ao ecrã: no teste
+        // reproduz-se isso com uma caixa de altura fixa. O corpo rola dentro dela e as decisões
+        // ficam fixas em baixo.
         compose.setContent {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Box(modifier = Modifier.fillMaxWidth().height(altura.dp)) {
                 PainelDeAutorizacao(
                     requestId = 7,
                     titulo = titulo,
@@ -253,13 +254,32 @@ class InterfaceTest {
     fun o_painel_de_autorizacao_mostra_o_pedido_e_o_aviso_do_sandbox() {
         painel()
         compose.onNodeWithText("Autorização").assertIsDisplayed()
-        compose.onNodeWithText("O AGENTE QUER CORRER:").assertIsDisplayed()
-        compose.onNodeWithText("touch /sdcard/cachalote-guard.txt").assertIsDisplayed()
-        compose.onNodeWithText("Permitir uma vez").assertIsDisplayed()
-        compose.onNodeWithText("Permitir sempre").assertIsDisplayed()
+        compose.onNodeWithText("O AGENTE QUER CORRER:").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("touch /sdcard/cachalote-guard.txt").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Permitir uma vez").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Permitir sempre").performScrollTo().assertIsDisplayed()
         // O chip do design só aparece quando o pedido é mesmo fora das áreas permitidas.
-        compose.onNodeWithText("FORA DO SANDBOX").assertIsDisplayed()
-        compose.onNodeWithText("PID: 1234 · modo root").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("FORA DO SANDBOX").performScrollTo().assertIsDisplayed()
+        // As decisões não estão dentro do scroll: ficam sempre à vista.
+        compose.onNodeWithText("Confirmar").assertIsDisplayed()
+        compose.onNodeWithText("Recusar o turno").assertIsDisplayed()
+        compose.onNodeWithText("PID: 1234 · modo root").assertIsDisplayed()
+    }
+
+    @Test
+    fun um_pedido_enorme_rola_sem_esconder_os_botoes() {
+        // O defeito: um comando/detalhe muito comprido empurrava «Confirmar» e «Recusar o turno»
+        // para fora do ecrã, sem forma de lá chegar. O corpo rola; os botões ficam fixos.
+        val comando = "echo " + "x".repeat(4000)
+        val detalhe = "fora do sandbox: " + "caminho/muito/comprido ".repeat(200)
+        painel(titulo = comando, detalhe = detalhe, altura = 320)
+        compose.onNodeWithText("Autorização").assertIsDisplayed()
+        compose.onNodeWithText("Confirmar").assertIsDisplayed()
+        compose.onNodeWithText("Recusar o turno").assertIsDisplayed()
+        compose.onNodeWithText("PID: 1234 · modo root").assertIsDisplayed()
+        // O corpo continua alcançável por scroll.
+        compose.onNodeWithText(comando).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Confirmar").assertIsDisplayed()
     }
 
     @Test
@@ -273,7 +293,7 @@ class InterfaceTest {
         var decidido: String? = "nada"
         painel(decidido = { decidido = it })
         // Sem tocar em nada, autorizar decide a primeira opção — como no desenho.
-        compose.onNodeWithText("Confirmar").performScrollTo().performClick()
+        compose.onNodeWithText("Confirmar").performClick()
         assertEquals("once", decidido)
     }
 
@@ -288,7 +308,7 @@ class InterfaceTest {
         // O botão primário não pode dizer «Autorizar» com «Recusar» escolhido: era o rótulo a
         // mentir sobre a acção (o teste de dispositivo tocava em «Autorizar» para recusar).
         compose.onAllNodesWithText("Autorizar").assertCountEquals(0)
-        compose.onNodeWithText("Confirmar").performScrollTo().performClick()
+        compose.onNodeWithText("Confirmar").performClick()
         assertEquals("reject", decidido)
     }
 
@@ -296,8 +316,8 @@ class InterfaceTest {
     fun escolher_a_segunda_opcao_e_confirmar_decide_essa() {
         var decidido: String? = null
         painel(decidido = { decidido = it })
-        compose.onNodeWithText("Permitir sempre").performClick()
-        compose.onNodeWithText("Confirmar").performScrollTo().performClick()
+        compose.onNodeWithText("Permitir sempre").performScrollTo().performClick()
+        compose.onNodeWithText("Confirmar").performClick()
         assertEquals("always", decidido)
     }
 
@@ -305,7 +325,7 @@ class InterfaceTest {
     fun recusar_o_turno_no_painel_decide_null() {
         var decidido: String? = "nada"
         painel(decidido = { decidido = it })
-        compose.onNodeWithText("Recusar o turno").performScrollTo().performClick()
+        compose.onNodeWithText("Recusar o turno").performClick()
         assertNull(decidido)
     }
 
@@ -334,6 +354,38 @@ class InterfaceTest {
         compose.onNodeWithText("ICU 78").assertIsDisplayed()
         compose.onNodeWithText("Unicode License V3 · https://icu.unicode.org").assertIsDisplayed()
         compose.onNodeWithText(lic.texto).assertIsDisplayed()
+    }
+
+    // ---- modo YOLO ----
+
+    @Test
+    fun o_modo_yolo_so_liga_depois_de_confirmar() {
+        var ligou = 0
+        var desligou = 0
+        compose.setContent {
+            CartaoModoYolo(ligado = false, onLigar = { ligou++ }, onDesligar = { desligou++ })
+        }
+        compose.onAllNodes(isToggleable())[0].performClick()
+        // Primeiro toque: só abre a confirmação; nada muda ainda.
+        assertEquals(0, ligou)
+        compose.onNodeWithText("Ligar o modo YOLO?").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals(0, ligou)
+        compose.onAllNodes(isToggleable())[0].performClick()
+        compose.onNodeWithText("Ligar o YOLO").performClick()
+        assertEquals(1, ligou)
+        assertEquals(0, desligou)
+    }
+
+    @Test
+    fun o_modo_yolo_ligado_avisa_e_desliga_sem_confirmacao() {
+        var desligou = 0
+        compose.setContent {
+            CartaoModoYolo(ligado = true, onLigar = {}, onDesligar = { desligou++ })
+        }
+        compose.onNodeWithText("O YOLO está ligado: os pedidos correm sem perguntar. Desliga-o aqui quando acabares.").assertIsDisplayed()
+        compose.onAllNodes(isToggleable())[0].performClick()
+        assertEquals(1, desligou)
     }
 }
 
@@ -401,7 +453,7 @@ class InterfaceEnTest {
     @Test
     fun o_painel_de_autorizacao_esta_em_ingles() {
         compose.setContent {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Box(modifier = Modifier.fillMaxWidth().height(420.dp)) {
                 PainelDeAutorizacao(
                     requestId = 1,
                     titulo = "touch /sdcard/x.txt",
@@ -413,12 +465,24 @@ class InterfaceEnTest {
             }
         }
         compose.onNodeWithText("Authorisation").assertIsDisplayed()
-        compose.onNodeWithText("THE AGENT WANTS TO RUN:").assertIsDisplayed()
-        compose.onNodeWithText("OUTSIDE THE SANDBOX").assertIsDisplayed()
-        compose.onNodeWithText("Confirm").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Reject the turn").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("THE AGENT WANTS TO RUN:").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("OUTSIDE THE SANDBOX").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Confirm").assertIsDisplayed()
+        compose.onNodeWithText("Reject the turn").assertIsDisplayed()
     }
 
+    @Test
+    fun o_modo_yolo_esta_em_ingles() {
+        var ligou = 0
+        compose.setContent {
+            CartaoModoYolo(ligado = false, onLigar = { ligou++ }, onDesligar = {})
+        }
+        compose.onNodeWithText("YOLO mode").assertIsDisplayed()
+        compose.onAllNodes(isToggleable())[0].performClick()
+        compose.onNodeWithText("Turn on YOLO mode?").assertIsDisplayed()
+        compose.onNodeWithText("Turn on YOLO").performClick()
+        assertEquals(1, ligou)
+    }
 }
 
 /** O indicador de consumo de contexto no cabeçalho. */

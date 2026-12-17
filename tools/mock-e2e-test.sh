@@ -214,6 +214,22 @@ sleep 1
 if e2e_wait_for "Pedido autorizado pelo mock." 20; then ok "o mock recebeu a autorização"; else fail "o mock recebeu a autorização"; fi
 if e2e_wait_for "autorizado" 5; then ok "o transcript diz que o pedido foi autorizado"; else fail "o transcript diz que o pedido foi autorizado"; fi
 
+echo "== aprovação guionada: pedido enorme =="
+escrever "aprova grande mock" || fail "escrever o prompt do pedido enorme"
+e2e_hide_kb
+e2e_tap_exact "$ENVIAR" >/dev/null 2>&1 || e2e_tap "$ENVIAR" >/dev/null 2>&1 || fail "enviar o prompt do pedido enorme"
+if e2e_wait_for "$(t "Autorização" "Authorisation")" 20; then ok "o painel do pedido enorme apareceu"; else fail "o painel do pedido enorme apareceu"; fi
+# Um comando e caminhos enormes não podem empurrar as decisões para fora do ecrã: o corpo
+# rola e «Confirmar» continua fixo em baixo.
+e2e_ver_has "$CONFIRMAR" "Confirmar fica à vista no pedido enorme"
+e2e_ver_has "$(t "Recusar o turno" "Reject the turn")" "Recusar o turno fica à vista no pedido enorme"
+e2e_tap_exact "$CONFIRMAR" >/dev/null 2>&1 || fail "confirmar o pedido enorme"
+e2e_hide_kb
+sleep 1
+e2e_sh "input swipe $((E2E_W / 2)) $((E2E_H * 38 / 100)) $((E2E_W / 2)) $((E2E_H * 16 / 100)) 250" >/dev/null 2>&1 || true
+sleep 1
+if e2e_wait_for "Pedido enorme autorizado pelo mock." 20; then ok "o mock recebeu a autorização do pedido enorme"; else fail "o mock recebeu a autorização do pedido enorme"; fi
+
 echo "== fila a correr =="
 escrever "tarefa um" || fail "escrever a primeira tarefa"
 e2e_hide_kb

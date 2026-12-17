@@ -562,4 +562,13 @@
     <string name="instalar_texto_root">A app leva tudo o que é preciso e pode instalá-lo aqui mesmo, com o acesso root que autorizaste.</string>
     <string name="instalar_texto_shizuku">A app leva tudo o que é preciso e pode instalá-lo aqui mesmo, com o acesso que o Shizuku lhe dá — sem computador e sem root.</string>
     <string name="instalar_titulo">Instalar o motor neste telefone</string>
+    <string name="aprovacoes">Aprovações</string>
+    <string name="aprovacoes_detalhe">quem decide quando o agente sai da área permitida</string>
+    <string name="yolo_titulo">Modo YOLO</string>
+    <string name="yolo_texto">Aprova automaticamente os pedidos de autorização do motor, sem mostrar o painel. Tudo fica no registo, mas nada espera pela tua confirmação. As capacidades Android continuam a depender dos interruptores em Capacidades autorizadas.</string>
+    <string name="yolo_ligado">O YOLO está ligado: os pedidos correm sem perguntar. Desliga-o aqui quando acabares.</string>
+    <string name="yolo_ligar_titulo">Ligar o modo YOLO?</string>
+    <string name="yolo_ligar_texto">A partir de agora o agente aprova sozinho tudo o que pedir, incluindo comandos fora das áreas permitidas, com o poder do motor. Se algo correr mal, nada o trava. Podes desligar aqui a qualquer momento.</string>
+    <string name="yolo_ligar_confirmar">Ligar o YOLO</string>
+    <string name="autorizacao_automatica">aprovado automaticamente (YOLO): %1$s</string>
 </resources>

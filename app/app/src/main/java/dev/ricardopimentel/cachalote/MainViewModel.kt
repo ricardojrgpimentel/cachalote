@@ -20,6 +20,32 @@ data class PendingApproval(
     val options: List<Pair<String, String>>, // optionId -> nome visível
 )
 
+/** Uma opção de autorização tal como o motor a mandou (o `kind` é o que diz se permite ou recusa). */
+data class OpcaoDePermissao(
+    val id: String,
+    val kind: String,
+    val nome: String,
+)
+
+/**
+ * Qual das opções do motor é que o modo YOLO escolhe. Prefere `allow_once` (não muda regras
+ * persistentes no motor), depois `allow_always`; nunca escolhe uma recusa. Sem nenhuma opção de
+ * permitir devolve `null`, e o pedido volta a aparecer no painel normal.
+ */
+fun idParaAutorizarAutomaticamente(opcoes: List<OpcaoDePermissao>): String? {
+    fun permite(o: OpcaoDePermissao): Boolean {
+        val k = o.kind.lowercase()
+        val id = o.id.lowercase()
+        return k.startsWith("allow") || id.startsWith("allow")
+    }
+    val permitir = opcoes.filter(::permite)
+    return (permitir.firstOrNull {
+        it.kind.equals("allow_once", ignoreCase = true) ||
+            (it.id.contains("once", ignoreCase = true) && !it.id.contains("reject", ignoreCase = true))
+    } ?: permitir.firstOrNull { it.kind.equals("allow_always", ignoreCase = true) }
+        ?: permitir.firstOrNull())?.id
+}
+
 /** Uma escolha dentro de uma opção de configuração (modelo, esforço…). */
 data class ConfigChoice(val value: String, val label: String)
 
@@ -284,6 +310,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var allowedRootsText by mutableStateOf("")
     var allowedRootsSaved by mutableStateOf("")
     var capabilityToggles by mutableStateOf<Map<String, Boolean>>(emptyMap())
+
+    /** Modo YOLO: pedidos de autorização do motor respondidos sem painel. */
+    var yoloMode by mutableStateOf(Prefs(app).yoloMode)
 
     private val store = SessionStore(app)
     private val caps = HostCapabilities(app, Prefs(app))
@@ -1574,6 +1603,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshCapabilities()
     }
 
+    fun definirYoloMode(ligado: Boolean) {
+        Prefs(getApplication()).yoloMode = ligado
+        yoloMode = ligado
+    }
+
     /**
      * Experiência decisiva do flavor "in-app": com targetSdk 35, o directório privado é
      * noexec, mas o `nativeLibraryDir` (onde a APK extrai os jniLibs) é executável. Se
@@ -1670,17 +1704,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val tool = params.optJSONObject("toolCall")
         val opts = params.optJSONArray("options")
         val list = ArrayList<Pair<String, String>>()
+        val opcoesDoMotor = ArrayList<OpcaoDePermissao>()
         if (opts != null) {
             for (i in 0 until opts.length()) {
                 val o = opts.optJSONObject(i) ?: continue
                 // Os nomes vêm do motor em inglês («Allow once», «Reject»). Traduzem-se pelo
                 // `kind`, que é estável; um `kind` desconhecido fica com o nome que vier.
-                list.add(
-                    o.optString("optionId") to nomeDaOpcaoDePermissao(
-                        o.optString("kind"),
-                        o.optString("name", o.optString("kind")),
-                    ),
-                )
+                val id = o.optString("optionId")
+                val kind = o.optString("kind")
+                val nome = nomeDaOpcaoDePermissao(kind, o.optString("name", kind))
+                opcoesDoMotor.add(OpcaoDePermissao(id, kind, nome))
+                list.add(id to nome)
             }
         }
         // O que o agente quer correr. O motor manda `toolCall.toolCallId` e (desde o patch à
@@ -1704,10 +1738,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             raw != null && raw.length() > 0 -> raw.toString().take(600)
             else -> ""
         }
-        Prefs(getApplication()).auditAdd(
-            java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()) +
-                "  aprovação  " + titulo.ifBlank { "?" } + "  " + naAreaPermitida.joinToString(", "),
-        )
+        val carimbo = java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.getDefault())
+            .format(java.util.Date())
+        val caminhos = naAreaPermitida.joinToString(", ")
+        val permitirId = if (yoloMode) idParaAutorizarAutomaticamente(opcoesDoMotor) else null
+        if (permitirId != null) {
+            // Modo YOLO: responde já ao motor, sem painel nem notificação. Fica na conversa e no
+            // registo tal como um pedido respondido à mão, para se poder reconstruir o que correu.
+            Prefs(getApplication()).auditAdd("$carimbo  aprovação automática (YOLO)  ${titulo.ifBlank { "?" }}  $caminhos")
+            transcript.add(
+                ChatLine(
+                    "system",
+                    getApplication<Application>().getString(R.string.autorizacao_automatica, titulo.ifBlank { "?" }),
+                ),
+            )
+            val rawId: Any = obj.opt("id") ?: return
+            viewModelScope.launch {
+                runCatching {
+                    controller.client.respond(
+                        rawId,
+                        JSONObject().put(
+                            "outcome",
+                            JSONObject().put("outcome", "selected").put("optionId", permitirId),
+                        ),
+                    )
+                }.onFailure { e ->
+                    transcript.add(ChatLine("error", e.message ?: "YOLO: falhou responder ao pedido de autorização"))
+                }
+                refreshCapabilities()
+            }
+            return
+        }
+        Prefs(getApplication()).auditAdd("$carimbo  aprovação  ${titulo.ifBlank { "?" }}  $caminhos")
         approval = PendingApproval(
             requestId = obj.optInt("id"),
             title = titulo,

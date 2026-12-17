@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
     --list)
       cat <<'TXT'
 cenários:
-  navegacao   arranque frio, abas, as 8 secções dos Ajustes e a busca (sem modelo)
+  navegacao   arranque frio, abas, as 9 secções dos Ajustes e a busca (sem modelo)
   conversa    turno real, telemetria, lista, busca, fila, reinício da app e apagar (precisa de chave/rede)
   aprovacao   a guarda de caminhos: recusar não corre, autorizar corre — e fica no registo (idem)
   motor       reiniciar, desligar e ligar o motor pela UI, com a app a reconectar (precisa de root)
@@ -109,7 +109,7 @@ correr() { # $1 = nome, $2 = função
 
 # ---------------------------------------------------------------- cenários
 
-# Sem modelo: prova que a app abre, que as três abas existem, que as oito secções dos Ajustes
+# Sem modelo: prova que a app abre, que as três abas existem, que as nove secções dos Ajustes
 # abrem e voltam ao menu, e que a busca filtra e limpa. É o ensaio que pode correr sempre.
 cenario_navegacao() {
   e2e_init navegacao
@@ -134,13 +134,14 @@ cenario_navegacao() {
     e2e_fail "a lista de conversas tem busca"
   fi
 
-  # As oito linhas do menu, com um texto que só existe na secção respectiva. A ordem é a do menu.
+  # As nove linhas do menu, com um texto que só existe na secção respectiva. A ordem é a do menu.
   secoes=(
     "Motor|O MOTOR"
     "Chave do provedor|DEEPSEEK_API_KEY"
     "Capacidades autorizadas|Autorizar todas"
     "Acessibilidade|serviço"
     "Áreas permitidas do bash|Gravar e reiniciar"
+    "Aprovações|Modo YOLO"
     "Servidores MCP|Gravar MCP"
     "Ecrã virtual|DISPLAY_ID"
     "Backup e licenças|Exportar definições"
@@ -173,7 +174,7 @@ cenario_navegacao() {
     e2e_sh "input text 'zzz-e2e-sem-resultado'" >/dev/null 2>&1 || true
     e2e_hide_kb
     achou=1
-    for i in 1 2 3 4 5 6 7 8; do
+    for i in 1 2 3 4 5 6 7 8 9; do
       e2e_dump || true
       if e2e_has "nenhuma conversa" || e2e_has "0 de"; then achou=0; break; fi
       sleep 1

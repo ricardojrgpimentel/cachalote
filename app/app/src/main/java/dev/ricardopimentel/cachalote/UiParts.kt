@@ -62,6 +62,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -525,6 +527,10 @@ fun PainelDeAutorizacao(
     val foraDoSandbox = detalhe.contains("sandbox", ignoreCase = true) ||
         titulo.contains("sandbox", ignoreCase = true)
 
+    // O cabeçalho e as decisões ficam fixos. Só o meio (o comando, o detalhe, a explicação e as
+    // opções) rola: um pedido com uma mensagem enorme empurrava os botões para fora do ecrã e não
+    // havia como os alcançar. `weight(1f, fill = false)` deixa o meio ocupar o que sobrar sem
+    // esticar o painel quando o conteúdo é curto.
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -548,65 +554,70 @@ fun PainelDeAutorizacao(
             }
         }
 
-        if (foraDoSandbox) {
-            Chip(stringResource(R.string.autorizacao_fora_sandbox), cor = MaterialTheme.colorScheme.error)
-        }
-
-        Etiqueta(stringResource(R.string.autorizacao_agente_quer))
-        Text(titulo, fontFamily = Mono, style = MaterialTheme.typography.bodyMedium)
-
-        if (detalhe.isNotBlank()) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Text(
-                    detalhe,
-                    fontFamily = Mono,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .heightIn(max = 200.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(10.dp),
-                )
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (foraDoSandbox) {
+                Chip(stringResource(R.string.autorizacao_fora_sandbox), cor = MaterialTheme.colorScheme.error)
             }
-        }
 
-        Text(
-            stringResource(R.string.autorizacao_explicacao),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            Etiqueta(stringResource(R.string.autorizacao_agente_quer))
+            Text(titulo, fontFamily = Mono, style = MaterialTheme.typography.bodyMedium)
 
-        opcoes.forEach { (id, nome) ->
-            val sel = id == escolhida
-            Card(
-                modifier = Modifier.fillMaxWidth().clickable { escolhida = id },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (sel) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant,
-                ),
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            if (detalhe.isNotBlank()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Text(
-                        if (sel) "\u25C9" else "\u25CB",
-                        color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
+                        detalhe,
+                        fontFamily = Mono,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(10.dp),
                     )
-                    Spacer(Modifier.size(10.dp))
-                    Text(
-                        nome,
-                        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    )
+                }
+            }
+
+            Text(
+                stringResource(R.string.autorizacao_explicacao),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            opcoes.forEach { (id, nome) ->
+                val sel = id == escolhida
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { escolhida = id },
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (sel) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (sel) "\u25C9" else "\u25CB",
+                            color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
+                        )
+                        Spacer(Modifier.size(10.dp))
+                        Text(
+                            nome,
+                            fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }
@@ -626,6 +637,81 @@ fun PainelDeAutorizacao(
             style = MaterialTheme.typography.labelSmall,
             fontFamily = Mono,
             color = MaterialTheme.colorScheme.secondary,
+        )
+    }
+}
+
+/**
+ * O **modo YOLO**: aprovar automaticamente os pedidos de autorização do motor.
+ *
+ * Ligar é uma decisão de segurança, por isso não basta o interruptor: o primeiro toque abre uma
+ * confirmação que diz o que passa a correr sem pergunta. Desligar é imediato.
+ */
+@Composable
+fun CartaoModoYolo(
+    ligado: Boolean,
+    onLigar: () -> Unit,
+    onDesligar: () -> Unit,
+) {
+    var confirmar by rememberSaveable { mutableStateOf(false) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(
+            1.dp,
+            if (ligado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(
+                    Icons.Filled.Warning,
+                    contentDescription = null,
+                    tint = if (ligado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    stringResource(R.string.yolo_titulo),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = ligado,
+                    onCheckedChange = { novo -> if (novo) confirmar = true else onDesligar() },
+                )
+            }
+            Text(
+                stringResource(R.string.yolo_texto),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (ligado) {
+                Text(
+                    stringResource(R.string.yolo_ligado),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
+    }
+    if (confirmar) {
+        AlertDialog(
+            onDismissRequest = { confirmar = false },
+            title = { Text(stringResource(R.string.yolo_ligar_titulo)) },
+            text = { Text(stringResource(R.string.yolo_ligar_texto)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmar = false
+                    onLigar()
+                }) { Text(stringResource(R.string.yolo_ligar_confirmar)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmar = false }) {
+                    Text(stringResource(R.string.cancelar))
+                }
+            },
         )
     }
 }

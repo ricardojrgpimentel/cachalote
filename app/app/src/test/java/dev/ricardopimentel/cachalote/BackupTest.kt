@@ -82,6 +82,18 @@ class BackupTest {
     }
 
     @Test
+    fun o_modo_yolo_nao_vai_para_o_backup_nem_se_importa() {
+        val prefs = Prefs(ctx)
+        prefs.yoloMode = true
+        val json = Backup.exportar(ctx, prefs).toString()
+        assertFalse("o modo YOLO saiu no backup", json.contains("yolo", ignoreCase = true))
+
+        prefs.yoloMode = false
+        Backup.importar(ctx, prefs, """{"app":"cachalote","yoloMode":true}""")
+        assertFalse("importar um backup ligou o modo YOLO", prefs.yoloMode)
+    }
+
+    @Test
     fun um_modo_desconhecido_e_ignorado() {
         val prefs = Prefs(ctx)
         prefs.mode = "daemon"

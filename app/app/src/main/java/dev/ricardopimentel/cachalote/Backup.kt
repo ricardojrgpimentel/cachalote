@@ -12,7 +12,9 @@ import org.json.JSONObject
  *    a copia (foi decisão explícita do projecto: ver D do plano);
  *  · o **token do canal** — é um segredo entre a app e o daemon; se o ficheiro de backup andar por
  *    aí, não deve levar com ele;
- *  · as **conversas** — estão no motor, em `home/sessions`.
+ *  · as **conversas** — estão no motor, em `home/sessions`;
+ *  · o **modo YOLO** — é uma decisão de segurança: restaurar um backup não pode ligar a
+ *    aprovação automática em silêncio.
  *
  * O formato é JSON legível para se poder inspeccionar antes de restaurar.
  */

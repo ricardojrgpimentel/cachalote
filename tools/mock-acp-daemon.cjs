@@ -14,6 +14,8 @@
  *
  * Cenários (pelo texto do prompt):
  *   · «aprova»  — o servidor pede autorização e espera pela resposta da app;
+ *   · «aprova grande» — o mesmo pedido, com comando e caminhos enormes (o painel tem de rolar
+ *     sem esconder as decisões);
  *   · «erro»    — o turno devolve um erro JSON-RPC;
  *   · resto     — duas bolhas de texto, um cartão de ferramenta e telemetria.
  */
@@ -96,8 +98,14 @@ function nota(sessionId, update) {
 }
 
 /** Pede autorização à app e espera pela resposta (`id` do pedido é nosso). */
-function pedirAutorizacao(socket, sessionId, pedidoId) {
+function pedirAutorizacao(socket, sessionId, pedidoId, grande = false) {
   return new Promise((resolve) => {
+    const comando = grande
+      ? 'touch /sdcard/Download/mock.txt && echo ' + "x".repeat(4000)
+      : 'touch /sdcard/Download/mock.txt';
+    const caminhos = grande
+      ? Array.from({ length: 60 }, (_, i) => `/sdcard/Download/pedido-enorme-${i}/ficheiro-com-nome-comprido.txt`)
+      : ["/sdcard/Download/mock.txt"];
     const pedido = {
       jsonrpc: "2.0",
       id: pedidoId,
@@ -106,10 +114,10 @@ function pedirAutorizacao(socket, sessionId, pedidoId) {
         sessionId,
         toolCall: {
           toolCallId: "tool-" + pedidoId,
-          title: 'touch /sdcard/Download/mock.txt',
+          title: comando,
           rawInput: {
-            command: 'touch /sdcard/Download/mock.txt',
-            paths: ["/sdcard/Download/mock.txt"],
+            command: comando,
+            paths: caminhos,
           },
         },
         options: [
@@ -120,7 +128,7 @@ function pedirAutorizacao(socket, sessionId, pedidoId) {
     };
     const chave = String(pedidoId);
     pendentes.set(chave, resolve);
-    log("pedido de autorização", chave);
+    log("pedido de autorização", chave, grande ? "(enorme)" : "");
     enviar(socket, pedido);
   });
 }
@@ -149,12 +157,15 @@ async function responderPrompt(socket, id, params) {
 
   let resposta;
   if (texto.toLowerCase().includes("aprova")) {
-    const resultado = await pedirAutorizacao(socket, sessionId, 900);
+    const grande = texto.toLowerCase().includes("aprova grande");
+    const resultado = await pedirAutorizacao(socket, sessionId, grande ? 901 : 900, grande);
     log("autorização resolvida", JSON.stringify(resultado));
     const escolha = resultado?.outcome?.optionId || "";
     resposta = escolha.startsWith("reject")
       ? "Pedido recusado pelo mock."
-      : "Pedido autorizado pelo mock.";
+      : grande
+        ? "Pedido enorme autorizado pelo mock."
+        : "Pedido autorizado pelo mock.";
   } else {
     resposta = "Olá do mock. Isto não veio de um modelo.";
   }

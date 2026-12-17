@@ -317,6 +317,9 @@ private fun Header(vm: MainViewModel, busy: Boolean) {
                         else -> "on-device"
                     },
                 )
+                // O modo YOLO tem de estar sempre à vista: quem o liga por distracção vê-o no
+                // cabeçalho e desliga-o em Ajustes → Aprovações.
+                if (vm.yoloMode) Chip("YOLO", cor = MaterialTheme.colorScheme.error)
             }
             Text(
                 // Três estados, não dois — a histerese vive em `FalhasDeLigacao.estadoDoMotor`
@@ -519,6 +522,7 @@ internal val ENTRADAS_DE_AJUSTE = listOf(
     EntradaDeAjuste(R.string.capacidades_titulo, null, Icons.Filled.Tune, "capacidades"),
     EntradaDeAjuste(R.string.acessibilidade, R.string.acessibilidade_detalhe, Icons.Filled.Accessibility, "acessibilidade"),
     EntradaDeAjuste(R.string.areas_bash, R.string.areas_detalhe, Icons.Filled.Terminal, "areas"),
+    EntradaDeAjuste(R.string.aprovacoes, R.string.aprovacoes_detalhe, Icons.Filled.Security, "aprovacoes"),
     EntradaDeAjuste(R.string.mcp_titulo, R.string.mcp_detalhe, Icons.Filled.Hub, "mcp"),
     EntradaDeAjuste(R.string.vscreen_titulo, R.string.vscreen_detalhe, Icons.Filled.PhoneAndroid, "vscreen"),
     EntradaDeAjuste(R.string.backup_e_licencas, null, Icons.Filled.Backup, "backup"),
@@ -682,6 +686,11 @@ private fun AjustesScreen(vm: MainViewModel) {
                 }
                 "acessibilidade" -> CartaoAcessibilidade()
                 "areas" -> CartaoAreasBash(vm)
+                "aprovacoes" -> CartaoModoYolo(
+                    ligado = vm.yoloMode,
+                    onLigar = { vm.definirYoloMode(true) },
+                    onDesligar = { vm.definirYoloMode(false) },
+                )
                 "mcp" -> CartaoMcp(vm)
                 "vscreen" -> CartaoVscreen(vm)
                 "backup" -> {
@@ -702,6 +711,7 @@ private fun tituloDaSecao(secao: String): String = stringResource(
         "capacidades" -> R.string.capacidades_titulo
         "acessibilidade" -> R.string.acessibilidade
         "areas" -> R.string.areas_bash
+        "aprovacoes" -> R.string.aprovacoes
         "mcp" -> R.string.mcp_titulo
         "vscreen" -> R.string.vscreen_titulo
         else -> R.string.backup_e_licencas
@@ -2205,6 +2215,9 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                // Também aqui: na conversa a barra de cima da lista fica escondida, e o modo
+                // YOLO não pode deixar de estar à vista enquanto o agente trabalha.
+                if (vm.yoloMode) Chip("YOLO", cor = MaterialTheme.colorScheme.error)
                 Chip(modo)
                 if (modelo.isNotBlank()) {
                     Text(

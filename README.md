@@ -123,7 +123,7 @@ Testes repetíveis (protegem a tua chave: guardam e repõem o `.env`):
 
 | Cenário | O que prova | Precisa de |
 |---|---|---|
-| `navegacao` | arranque frio, as três abas, as oito secções dos Ajustes (ida e volta) e a busca | a app instalada e já configurada |
+| `navegacao` | arranque frio, as três abas, as nove secções dos Ajustes (ida e volta) e a busca | a app instalada e já configurada |
 | `conversa` | turno real, telemetria, prévia e contagem na lista, busca, fila, sobrevive a um force-stop e apaga-se | chave + rede |
 | `aprovacao` | a guarda de caminhos: recusar não cria o ficheiro, autorizar cria (as duas folhas) e fica no registo | chave + rede + root |
 | `motor` | reiniciar, desligar e ligar o motor pela UI, com a app a reconectar | root |

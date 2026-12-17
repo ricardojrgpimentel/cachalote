@@ -52,6 +52,14 @@ class Prefs(context: Context) {
         get() = sp.getString("allowedRoots", "")!!
         set(v) = sp.edit().putString("allowedRoots", v).apply()
 
+    /**
+     * Modo YOLO: aprovar automaticamente os pedidos de autorização do motor, sem mostrar o painel.
+     * Nasce desligado e não vai para o backup: restaurar definições não pode ligar isto em silêncio.
+     */
+    var yoloMode: Boolean
+        get() = sp.getBoolean("yoloMode", false)
+        set(v) = sp.edit().putBoolean("yoloMode", v).apply()
+
     /** "daemon" (root/Shizuku) ou "embedded" (motor dentro da app, sem root). */
     /** Falso até o utilizador passar pelo assistente de configuração inicial. */
     var wizardConcluido: Boolean
