@@ -50,7 +50,7 @@
     <string name="cabecalho_motor_ligado">DSH engine on the phone · connected</string>
     <string name="cabecalho_motor_a_ligar">DSH engine on the phone · connecting…</string>
     <string name="motor_no_telefone">DSH engine on the phone</string>
-    <string name="motor_curto">DSH engine %1$s</string>
+    <string name="motor_curto">DSH %1$s</string>
     <string name="motor_estado_ligado">connected</string>
     <string name="motor_estado_a_ligar">connecting…</string>
     <string name="motor_estado_desligado">disconnected</string>
