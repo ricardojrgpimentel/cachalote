@@ -200,6 +200,8 @@
     <string name="reiniciar_motor">Reiniciar motor</string>
     <string name="remover">Remover</string>
     <string name="remover_chave">Remover chave</string>
+    <string name="resumo_titulo">Resumo da app</string>
+    <string name="resumo_pct_contexto">%1$d%% do contexto</string>
     <string name="resumo_consumo">Consumo e sessão</string>
     <string name="resumo_diagnostico">Diagnóstico</string>
     <string name="resumo_embutido">No modo embutido não há daemon para diagnosticar: o motor corre dentro da app e o sandbox do Android é o limite.</string>
