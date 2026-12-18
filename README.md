@@ -1,184 +1,210 @@
-# Cachalote
+<p align="center">
+  <img src="design/logo/marca.svg" alt="Cachalote — a faceted sperm whale" width="360">
+</p>
 
-**O DeepSeek Harness a correr dentro de um telemóvel Android** — com uma app nativa que fala o
-protocolo do motor, aprovações no telefone e três motores possíveis (root, Shizuku ou dentro da
-própria app).
+<h1 align="center">Cachalote</h1>
 
-[![CI](https://github.com/ricardojrgpimentel/cachalote/actions/workflows/ci.yml/badge.svg)](https://github.com/ricardojrgpimentel/cachalote/actions/workflows/ci.yml)
+<p align="center">
+  <strong>The DeepSeek Harness running inside an Android phone.</strong><br>
+  A native app that speaks the engine's protocol, approvals on the phone, and three possible
+  engines — root, Shizuku or inside the app itself.
+</p>
 
-> Estado: **funcional e verificado num Samsung Galaxy S10+ (LineageOS 23.2 / Android 16)** — nos três
-> modos, com a verificação automatizada a correr no modo em que a app está.
-> O plano completo está em [`PLANO.md`](PLANO.md) e o que já foi verificado, com provas, em
-> [`STATUS.md`](STATUS.md). O ensaio de **instalação limpa nos três modos** (root, Shizuku e
-> embutido, com o assistente do início ao fim) está em [`READINESS.md`](READINESS.md).
+<p align="center">
+  <a href="https://github.com/ricardojrgpimentel/cachalote/actions/workflows/ci.yml"><img src="https://github.com/ricardojrgpimentel/cachalote/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-38efc2" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/Android-arm64-38efc2" alt="Android arm64">
+</p>
 
-**Segurança:** como reportar uma vulnerabilidade e o modelo de segurança estão em
-[`SECURITY.md`](SECURITY.md).
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/readme/chat-list.png" alt="Chat list" width="250"><br><sub>Conversations, filters and search</sub></td>
+    <td align="center"><img src="docs/screenshots/readme/conversation.png" alt="A conversation" width="250"><br><sub>A real turn: thoughts, a <code>bash</code> call, the answer</sub></td>
+    <td align="center"><img src="docs/screenshots/readme/settings.png" alt="Settings" width="250"><br><sub>Settings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/readme/engine.png" alt="Engine" width="250"><br><sub>The engine: stop, restart, switch mode</sub></td>
+    <td align="center"><img src="docs/screenshots/readme/virtual-screen.png" alt="Virtual screen" width="250"><br><sub>A virtual screen for the agent</sub></td>
+    <td></td>
+  </tr>
+</table>
 
-**Como está feito?** [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — as peças, os três motores, os
-canais, os segredos e o que trava (e não trava) o agente.
+> **Status:** working and verified on a **Samsung Galaxy S10+ (LineageOS 23.2 / Android 16)** in
+> all three modes, with the automated checks running in whichever mode the app is in.
+> The full plan is in [`PLANO.md`](PLANO.md), what has been verified (with evidence) in
+> [`STATUS.md`](STATUS.md), and the **clean-install run in all three modes** (root, Shizuku and
+> embedded, setup wizard start to finish) in [`READINESS.md`](READINESS.md).
+> Those working notes are in Portuguese.
 
-**Só queres usar a app?** [`docs/COMO-USAR.md`](docs/COMO-USAR.md) (português europeu) ·
-[`docs/HOW-TO-USE.md`](docs/HOW-TO-USE.md) (English). O resto deste README é para quem quer
-perceber ou mexer no código.
+- **Just want to use the app?** [`docs/HOW-TO-USE.md`](docs/HOW-TO-USE.md) (English) ·
+  [`docs/COMO-USAR.md`](docs/COMO-USAR.md) (European Portuguese).
+- **How is it built?** [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — the pieces, the three
+  engines, the channels, the secrets and what does (and does not) restrain the agent.
+- **Security:** how to report a vulnerability and the security model are in
+  [`SECURITY.md`](SECURITY.md).
 
-## O que isto faz
+The rest of this README is for people who want to understand or change the code.
 
-Uma app Android que corre o [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh)
-(DSH) *no telemóvel*, sem computador:
+## What it does
 
-- **Conversa nativa** (Compose) sobre o protocolo ACP do motor — streaming de texto, pensamento e
-  chamadas de ferramentas; escolha de modelo e de esforço de raciocínio.
-- **Aprovações no telefone**: quando o agente quer tocar fora da área permitida, aparece um
-  diálogo no ecrã para autorizar ou recusar.
-- **Capacidades Android** dadas ao agente por um plugin nosso: notificações, ver o ecrã, tocar,
-  escrever, teclas e capturas — através de um serviço de acessibilidade.
-- **Ecrã virtual** (reimplementado com APIs do AOSP, sem LGPL): uma segundo ecrã onde o agente
-  abre apps, vê e toca **sem mexer no teu ecrã** — com pré-visualização na app. Não precisa do
-  serviço de acessibilidade.
-- **Chave do provedor introduzida na app** e nunca copiada de outro sítio.
-- **Parar tudo** e um interruptor de arranque no boot: o motor corre fora da app, e agora há como o
-  desligar — no ecrã do motor e numa notificação («Parar o motor»), mesmo com a app fechada.
-- **Telemetria do turno**: no fim de cada turno a conversa mostra os passos, as ferramentas e o tempo
-  que levou; o **Resumo** guarda os últimos seis. Vem do registo da sessão (o protocolo não os envia).
-- **Busca nas conversas** (título e prévia, sem acentos) e **licenças de terceiros** com os textos
-  integrais, copiar e abrir a página.
-- **Três motores, um interruptor** — e o ecrã do motor explica cada um: root, Shizuku ou embutido.
+An Android app that runs the [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh)
+(DSH) *on the phone*, no computer required:
 
-## Três motores, um interruptor
+- **Native chat** (Jetpack Compose) over the engine's ACP protocol — streamed text, thinking and
+  tool calls; pick the model and the reasoning effort.
+- **Approvals on the phone:** when the agent wants to touch something outside the allowed areas,
+  a sheet pops up so you can allow or refuse it.
+- **Android capabilities** handed to the agent by our own kernel plugin: notifications, seeing the
+  screen, tapping, typing, keys and screenshots — through an accessibility service.
+- **Virtual screen** (re-implemented with AOSP APIs, no LGPL code): a second screen where the agent
+  opens apps, looks and taps **without touching your screen** — with a live preview in the app. It
+  does not need the accessibility service.
+- **Provider key entered in the app**, never copied from anywhere else.
+- **Stop everything**, and a start-on-boot switch: the engine runs outside the app, and you can turn
+  it off from the Engine screen or from a notification ("Stop the engine"), even with the app closed.
+- **Turn telemetry:** at the end of every turn the chat shows the steps, the tools and the time it
+  took; the **Summary** tab keeps the last six. It comes from the session log (the protocol does not
+  send it).
+- **Search across conversations** (title and preview, accent-insensitive) and **third-party
+  licences** with the full texts.
+- **Three engines, one switch** — and the Engine screen explains each one: root, Shizuku or
+  embedded.
 
-| Motor | Onde corre | O `bash` do agente corre como | Arranca no boot | Para quem |
+## Three engines, one switch
+
+| Engine | Where it runs | The agent's `bash` runs as | Starts on boot | For whom |
 |---|---|---|---|---|
-| **root** | daemon em `/data/adb/cachalote` | root, **com guarda de caminhos + aprovação** | ✅ Magisk `service.d` | telefone com root |
-| **Shizuku** | daemon em `/data/local/tmp/cachalote` | o uid do Shizuku (0 ou 2000) | ❌ | sem root, com Shizuku |
-| **embutido** | dentro da app (`libnode.so` + kernel extraído) | uid da app — sandbox do Android | ✅ com a app | qualquer telefone, sem nada instalado |
+| **root** | daemon in `/data/adb/cachalote` | root, **with a path guard + approval** | ✅ Magisk `service.d` | rooted phones |
+| **Shizuku** | daemon in `/data/local/tmp/cachalote` | Shizuku's uid (0 or 2000) | ❌ | no root, with Shizuku |
+| **embedded** | inside the app (`libnode.so` + extracted kernel) | the app's uid — Android's sandbox | ✅ with the app | any phone, nothing else installed |
 
-Troca-se em **Estado → Motor**. O modo embutido é o mais seguro (o limite é o próprio sandbox do
-Android); o modo root é o mais poderoso, e é aí que a guarda de caminhos faz o trabalho que o
-Android não faz (não há Landlock no Android, o `sandboxMode` do DSH é declarativo).
+Switch it in **Settings → Engine**. Embedded mode is the safest (the limit is Android's own
+sandbox); root mode is the most powerful, and that is where the path guard does the job Android
+does not (there is no Landlock on Android, and DSH's `sandboxMode` is declarative only).
 
-## Segurança, sem promessas a mais
+## Security, without overpromising
 
-- O motor **não** está confinado pelo Android no modo root: o que existe é (a) allow-list de
-  capacidades, (b) **guarda de caminhos** no `bash` que pede autorização no telefone para tudo o
-  que fica fora das áreas permitidas, (c) registo de auditoria, (d) áreas permitidas
-  configuráveis na app. Está tudo descrito em [`STATUS.md`](STATUS.md) §12 e §16.
-- A chave do provedor é escrita com modo `600` pelo daemon e nunca passa por `argv`.
-- Nada de segredos no repositório (`.env`, `.credentials.yaml` e keystores estão no `.gitignore`).
+- In root mode the engine is **not** confined by Android. What it has is (a) an allow-list of
+  capabilities, (b) a **path guard** on `bash` that asks for approval on the phone for anything
+  outside the allowed areas, (c) an audit log, and (d) allowed areas you configure in the app.
+  It is all described in [`STATUS.md`](STATUS.md) §12 and §16.
+- The provider key is written with mode `600` by the daemon and never goes through `argv`.
+- No secrets in the repository (`.env`, `.credentials.yaml` and keystores are in `.gitignore`).
 
-## Estrutura
+## Layout
 
 ```
-app/                 app Android (Kotlin + Compose): cliente ACP, motor embutido, capacidades
-daemon/              daemon Node que supervisiona o motor (root ou Shizuku) + CLI `cachalote`
-kernel-plugins/      plugin do kernel que expõe as capacidades Android ao agente
-tools/               pipeline: extrair kernel, aplicar patches, empacotar, instalar, testar
-config/              camada de patch do perfil do DSH (o que liga/desliga no motor)
-docs/                base de conhecimento Android (88 armadilhas) e capturas de ecrã
-PLANO.md / STATUS.md plano, decisões, riscos e o que está verificado (com provas)
+app/                 Android app (Kotlin + Compose): ACP client, embedded engine, capabilities
+daemon/              Node daemon that supervises the engine (root or Shizuku) + `cachalote` CLI
+kernel-plugins/      kernel plugin that exposes Android capabilities to the agent
+tools/               pipeline: extract the kernel, apply patches, package, install, test
+config/              patch layer for the DSH profile (what is switched on/off in the engine)
+design/              design system: theme, fonts, logo and the reference screens
+docs/                Android knowledge base (88 pitfalls), how-to guides and screenshots
+PLANO.md / STATUS.md plan, decisions, risks and what is verified (with evidence)
 ```
 
-## Começar
+## Getting started
 
-De um clone a **daemon a correr + app instalada**, num comando:
+From a clone to **daemon running + app installed** in one command:
 
 ```sh
 ./tools/bootstrap.sh                 # root (Magisk)
-./tools/bootstrap.sh --shizuku       # sem root: daemon em /data/local/tmp via Shizuku
-./tools/bootstrap.sh --dry-run       # só mostra o plano
-./tools/bootstrap.sh --skip-app      # só o motor/daemon
+./tools/bootstrap.sh --shizuku       # no root: daemon in /data/local/tmp via Shizuku
+./tools/bootstrap.sh --dry-run       # only print the plan
+./tools/bootstrap.sh --skip-app      # engine/daemon only
 ```
 
-O bootstrap verifica pré-requisitos, instala o kernel do **npm**
-(`@deepseek-ai/dsh`), obtém o runtime Node **arm64/bionic** dos pacotes do
-[Termux](https://termux.dev) (os binários oficiais para Linux são glibc e não correm no
-Android), aplica os nossos patches, instala o daemon e constrói/instala a app.
+The bootstrap checks the prerequisites, installs the kernel from **npm** (`@deepseek-ai/dsh`),
+fetches the **arm64/bionic** Node runtime from the [Termux](https://termux.dev) packages (the
+official Linux binaries are glibc and do not run on Android), applies our patches, installs the
+daemon and builds/installs the app.
 
-Depois:
+Then:
 
 ```sh
-./daemon/set-key.sh --verify              # chave do provedor (nunca em argv nem no histórico)
-./tools/app-ui-test.sh                    # 9 passos (guarda e repõe a tua chave)
-./tools/app-capabilities-test.sh --full   # capacidades Android + interacção real
+./daemon/set-key.sh --verify              # provider key (never in argv or shell history)
+./tools/app-ui-test.sh                    # 9 steps: daemon, token, key, chat
+./tools/app-capabilities-test.sh --full   # Android capabilities + real interaction + the agent SEEING the screen
+./tools/plugin-schema-test.sh             # no phone needed: does the kernel plugin load? (regression)
 ```
 
-Testes repetíveis (protegem a tua chave: guardam e repõem o `.env`):
+These tests are repeatable and protect your key: they back up and restore the `.env`.
+
+### End-to-end tests, on a phone connected over USB
+
+`tools/app-e2e-test.sh` runs four real user journeys through `uiautomator` + `adb`:
 
 ```sh
-./tools/app-ui-test.sh            # 9 passos: daemon, token, chave, conversa
-./tools/app-capabilities-test.sh --full   # capacidades + interacção real + o agente a VER o ecrã
-./tools/plugin-schema-test.sh     # sem telemóvel: o plugin do kernel carrega? (regressão)
+./tools/app-e2e-test.sh --list            # the scenarios and what they need
+./tools/app-e2e-test.sh                   # all of them (about 10–12 minutes)
+./tools/app-e2e-test.sh --only conversa   # just one; also accepts conversa,aprovacao
+./tools/app-e2e-test.sh --only navegacao,motor   # without spending model tokens
 ```
 
-### Testes end-to-end, no telefone ligado por USB
-
-`tools/app-e2e-test.sh` corre quatro percursos de utilizador a sério, por `uiautomator` + `adb`:
-
-```sh
-./tools/app-e2e-test.sh --list            # os cenários e o que precisam
-./tools/app-e2e-test.sh                   # todos (uns 10–12 minutos)
-./tools/app-e2e-test.sh --only conversa   # um só; também aceita conversa,aprovacao
-./tools/app-e2e-test.sh --only navegacao,motor   # sem gastar tokens do modelo
-```
-
-| Cenário | O que prova | Precisa de |
+| Scenario | What it proves | Needs |
 |---|---|---|
-| `navegacao` | arranque frio, as três abas, as nove secções dos Ajustes (ida e volta) e a busca | a app instalada e já configurada |
-| `conversa` | turno real, telemetria, prévia e contagem na lista, busca, fila, sobrevive a um force-stop e apaga-se | chave + rede |
-| `aprovacao` | a guarda de caminhos: recusar não cria o ficheiro, autorizar cria (as duas folhas) e fica no registo | chave + rede + root |
-| `motor` | reiniciar, desligar e ligar o motor pela UI, com a app a reconectar | root |
+| `navegacao` | cold start, the three tabs, the nine Settings sections (there and back) and search | the app installed and already set up |
+| `conversa` | a real turn, telemetry, preview and count in the list, search, the queue, survives a force-stop and gets deleted | key + network |
+| `aprovacao` | the path guard: refusing does not create the file, allowing does (both sheets), and it lands in the log | key + network + root |
+| `motor` | restart, stop and start the engine from the UI, with the app reconnecting | root |
 
-Os cenários que precisam de chave são **saltados** (não falham) quando ela não existe. O ensaio
-tira uma fotografia às conversas antes e apaga só as que nasceram nele; não mexe na chave, no
-modo, nas capacidades nem no arranque com o telefone. O `force-stop` do arranque frio desliga o
-serviço de acessibilidade — nos modos root e Shizuku a app volta a ligá-lo sozinha; no modo
-embutido avisa e tem o botão **Ligar** (e a faixa pode ser dispensada) em Ajustes → Acessibilidade.
+Scenarios that need a key are **skipped** (not failed) when there is none. The run snapshots the
+conversations first and deletes only the ones it created; it does not touch the key, the mode, the
+capabilities or start-on-boot. The cold start's `force-stop` turns off the accessibility service —
+in root and Shizuku modes the app turns it back on by itself; in embedded mode it warns you and
+offers a **Turn on** button (the banner can be dismissed) in Settings → Accessibility.
 
-### E2E sem AI, com um daemon falso
+### E2E without AI, against a fake daemon
 
-`tools/mock-e2e-test.sh` percorre a conversa, a ferramenta, a aprovação (recusar e permitir), a
-fila a correr, o erro, a escolha de esforço, o histórico, o apagar e o ecrã virtual **sem chave,
-rede ou modelo**: um daemon ACP falso ([`tools/mock-acp-daemon.cjs`](tools/mock-acp-daemon.cjs)) corre
-no computador e chega ao emulador por `adb reverse`.
+`tools/mock-e2e-test.sh` walks through the chat, a tool call, an approval (refuse and allow), the
+queue running, an error, the effort picker, history, deleting and the virtual screen **with no key,
+network or model**: a fake ACP daemon ([`tools/mock-acp-daemon.cjs`](tools/mock-acp-daemon.cjs))
+runs on the computer and reaches the emulator through `adb reverse`.
 
 ```sh
 ./tools/mock-e2e-test.sh --device emulator-5554
-./tools/onboarding-e2e-test.sh --device emulator-5554   # primeiro arranque, 7 passos
-node tools/mock-acp-test.cjs          # só o contrato do mock; corre na CI
+./tools/onboarding-e2e-test.sh --device emulator-5554   # first launch, 7 steps
+node tools/mock-acp-test.cjs          # only the mock's contract; runs in CI
 ```
 
-Precisa de um **emulador** com a APK de **debug** (o ensaio escreve as preferências da app para a
-apontar ao mock e repõe-nas no fim; por isso não toca no telefone). O `mock-acp-test.cjs` corre na
-CI e garante que o contrato do daemon não parte sem aparelho.
+It needs an **emulator** with the **debug** APK (the run writes the app's preferences to point it at
+the mock and restores them at the end, so it never touches the phone). `mock-acp-test.cjs` runs in
+CI and makes sure the daemon contract does not break without a device.
 
-O `plugin-schema-test.sh` existe por uma razão concreta: um `{}` sem `type` num schema de
-ferramenta faz o kernel recusar o plugin **inteiro** e o agente fica sem nenhuma ferramenta
-`android_*` — em silêncio, com um único `warning` no log. Apanha isso antes de chegar ao
-telemóvel. Ver [`STATUS.md`](STATUS.md) §21 e
-[`docs/knowledge-android.md`](docs/knowledge-android.md) #82.
+`plugin-schema-test.sh` exists for a concrete reason: a `{}` without a `type` in a tool schema makes
+the kernel reject the **whole** plugin, and the agent is left without a single `android_*` tool —
+silently, with one `warning` in the log. It catches that before it reaches the phone. See
+[`STATUS.md`](STATUS.md) §21 and [`docs/knowledge-android.md`](docs/knowledge-android.md) #82.
 
-### Modo sem root (embutido)
+### No-root mode (embedded)
 
 ```sh
 node tools/patch-android.cjs --tree .work/f0/kernel
-./tools/prepare-embed.sh                       # runtime + libs para a APK (ficam na APK)
-./tools/prepare-kernel-zip.sh --push           # desenvolvimento: empurra o kernel por adb
-# ou, para distribuir (APK leve, o kernel vem por download com verificação de sha256):
-./tools/publish-kernel.sh --repo <owner>/<repo-publico>
+./tools/prepare-embed.sh                       # runtime + libs for the APK (they ship in the APK)
+./tools/prepare-kernel-zip.sh --push           # development: push the kernel over adb
+# or, for distribution (a light APK; the kernel is downloaded and checked against its sha256):
+./tools/publish-kernel.sh --repo <owner>/<public-repo>
 ```
 
-Sem o kernel na APK, a app descarrega-o na primeira utilização do modo embutido — há um botão
-**Descarregar kernel** no ecrã Estado e um campo para o URL em **Poderes** (hospedagem própria).
+Without the kernel in the APK, the app downloads it the first time embedded mode is used — there
+is a **Download kernel** button and a field for your own kernel URL in **Settings → Engine**.
 
-## Créditos e licenças
+## Design
 
-- [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) — o motor.
+The look follows a design made in Google Stitch: the screens, the theme tokens and the fonts live in
+[`design/`](design/), and [`tools/design-to-compose.py`](tools/design-to-compose.py) turns the theme
+into the app's `Tema.kt`. The logo is in [`design/logo/`](design/logo/).
+
+## Credits and licences
+
+- [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) — the engine.
 - [woaiys3/deepseek-harness-android-app](https://github.com/woaiys3/deepseek-harness-android-app)
-  (MIT) — projeto de referência cuja **base de conhecimento Android** usámos; o overlay dele é de
-  uma versão anterior do kernel e não é usado.
-- Node.js, [Termux](https://termux.dev) (runtime arm64), [Shizuku](https://shizuku.rikka.app)
+  (MIT) — reference project whose **Android knowledge base** we used; its overlay targets an older
+  kernel version and is not used.
+- Node.js, [Termux](https://termux.dev) (arm64 runtime), [Shizuku](https://shizuku.rikka.app)
   (RikkaApps), AndroidX/Jetpack Compose.
-- **Nada de código LGPL** (o *virtual display* do Operit ficou de fora) — ver
-  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **No LGPL code** (Operit's virtual display was left out) — see
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), which also covers the bundled fonts.
 
-Cachalote é MIT — ver [`LICENSE`](LICENSE).
+Cachalote is MIT — see [`LICENSE`](LICENSE).
