@@ -461,30 +461,34 @@ private fun Header(vm: MainViewModel, busy: Boolean, tab: Int) {
                 )
                 Spacer(Modifier.width(8.dp))
                 EtiquetaDeCabecalho("on-device", MaterialTheme.colorScheme.primaryContainer)
-                Spacer(Modifier.weight(1f))
                 // A pílula do estado: «● motor ligado». Enquanto a app trabalha, o ponto dá lugar a
                 // um indicador do mesmo tamanho — fora da pílula empurrava o chip do modo para «R».
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (busy) CircularProgressIndicator(
-                        modifier = Modifier.size(8.dp),
-                        strokeWidth = 1.5.dp,
-                        color = corDoEstado,
-                    ) else Ponto(corDoEstado, 8)
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        stringResource(R.string.motor_curto, palavraDoEstado),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
+                // A pílula ocupa o espaço que sobra e encolhe (reticências) antes dos chips: em
+                // inglês «DSH engine connected» não cabia e o chip ROOT ficava reduzido a «R».
+                Box(Modifier.weight(1f).padding(start = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (busy) CircularProgressIndicator(
+                            modifier = Modifier.size(8.dp),
+                            strokeWidth = 1.5.dp,
+                            color = corDoEstado,
+                        ) else Ponto(corDoEstado, 8)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            stringResource(R.string.motor_curto, palavraDoEstado),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 if (vm.yoloMode) {
                     Spacer(Modifier.width(6.dp))
@@ -2086,10 +2090,13 @@ private val ContornoDaBolha = Color(0xCC2E3B4B)
 private fun AvisoDoSistema(texto: String) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
+            // Cantos de 12 dp e não um círculo: numa linha parece a pílula do desenho, e um aviso
+            // comprido (o comando de uma autorização) não fica numa cápsula deformada.
             modifier = Modifier
-                .clip(CircleShape)
+                .padding(horizontal = 16.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),

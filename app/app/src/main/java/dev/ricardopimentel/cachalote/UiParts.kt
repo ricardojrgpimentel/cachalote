@@ -95,6 +95,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Terminal
@@ -209,13 +210,19 @@ fun FilaCard(
     val pendentes = tarefas.filter { it.estado == Tarefa.PENDENTE }
     val concluidas = tarefas.size - pendentes.size
     val removerDesc = stringResource(R.string.fila_remover)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+    // A tira do desenho: de ponta a ponta, surface-container-low entre dois filetes — não um cartão.
+    val filete = MaterialTheme.colorScheme.surfaceContainerHigh
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .drawBehind {
+                drawLine(filete, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+                drawLine(filete, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            },
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             // Duas disposições, escolhidas pela largura:
@@ -239,59 +246,51 @@ fun FilaCard(
                         )
                         Text(
                             stringResource(R.string.fila_titulo),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 2,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
                         )
                         Text(
                             if (pendentes.isEmpty()) stringResource(R.string.fila_vazia)
                             else stringResource(R.string.fila_quantas, pendentes.size),
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = Mono,
+                            fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                         if (aCorrer) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         }
                     }
                 }
-                val larguraMax = if (estreito) Dp.Unspecified else 104.dp
+                // Os botões do desenho: pequenos, numa linha — «Juntar à fila» contornado e «▶ Correr
+                // a fila» teal cheio. Os do Material quebravam o rótulo em duas linhas.
                 val botoes: @Composable () -> Unit = {
-                    OutlinedButton(
-                        onClick = onJuntar,
-                        enabled = enabled,
-                        modifier = if (estreito) Modifier else Modifier.widthIn(max = larguraMax),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    ) { RotuloDeFila(stringResource(R.string.fila_juntar)) }
+                    BotaoDeFila(stringResource(R.string.fila_juntar), cheio = false, enabled = enabled, onClick = onJuntar)
                     if (aCorrer) {
-                        OutlinedButton(
-                            onClick = onParar,
-                            modifier = if (estreito) Modifier else Modifier.widthIn(max = larguraMax),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        ) { RotuloDeFila(stringResource(R.string.fila_parar)) }
+                        BotaoDeFila(stringResource(R.string.fila_parar), cheio = false, enabled = true, onClick = onParar)
                     } else {
-                        Button(
-                            onClick = onCorrer,
+                        BotaoDeFila(
+                            stringResource(R.string.fila_correr),
+                            cheio = true,
                             enabled = enabled && pendentes.isNotEmpty(),
-                            modifier = if (estreito) Modifier else Modifier.widthIn(max = larguraMax),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        ) { RotuloDeFila(stringResource(R.string.fila_correr)) }
+                            onClick = onCorrer,
+                        )
                     }
                 }
                 if (estreito) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         titulo()
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { botoes() }
                     }
                 } else {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        titulo()
-                        botoes()
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { titulo() }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { botoes() }
                     }
                 }
             }
@@ -343,15 +342,37 @@ fun FilaCard(
     }
 }
 
-/** Rótulo de um botão da tira da fila: cabe em duas linhas, centrado, como no desenho. */
+/** Um botão da tira da fila, como no desenho: 11 sp em mono, cantos de 8 dp, cheio ou contornado. */
 @Composable
-private fun RotuloDeFila(texto: String) {
-    Text(
-        texto,
-        maxLines = 2,
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.labelLarge,
-    )
+private fun BotaoDeFila(texto: String, cheio: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val forma = RoundedCornerShape(8.dp)
+    val alfa = if (enabled) 1f else 0.4f
+    Row(
+        modifier = Modifier
+            .clip(forma)
+            .background(
+                (if (cheio) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                    .copy(alpha = alfa),
+            )
+            .then(if (cheio) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, forma))
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val cor = (if (cheio) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface).copy(alpha = alfa)
+        if (cheio) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = cor, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.size(4.dp))
+        }
+        Text(
+            texto,
+            style = MaterialTheme.typography.labelMedium,
+            fontSize = 11.sp,
+            fontWeight = if (cheio) FontWeight.SemiBold else FontWeight.Normal,
+            color = cor,
+            maxLines = 1,
+        )
+    }
 }
 
 /**
