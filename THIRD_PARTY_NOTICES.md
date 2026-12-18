@@ -76,8 +76,9 @@ LGPL-3.0, ou se reimplementa. Enquanto isso, **nada de LGPL entra neste reposit�
 ## 8. Fontes do design — SIL Open Font License 1.1 (OFL)
 
 O tema da app é gerado do sistema de design (`design/sistema/tema.json`) e as três famílias que o
-desenho usa estão **empacotadas** na app, em `app/app/src/main/res/font/` — todas variáveis (um
-ficheiro por família, com o eixo de peso `wght`) e todas OFL-1.1, que permite o uso e a
+desenho usa estão **empacotadas** na app, em `app/app/src/main/res/font/` — instâncias estáticas
+(pesos 400–700) cortadas dos originais variáveis, que ficam em `design/fontes/` — e todas OFL-1.1, que
+permite o uso, a modificação e a
 redistribuição desde que a licença e o copyright acompanhem os ficheiros (é o que os
 `assets/licenses.json` fazem, dentro da app, no ecrã *Ajustes → Backup e licenças*).
 

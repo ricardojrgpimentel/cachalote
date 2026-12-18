@@ -74,8 +74,6 @@ def main() -> int:
         "import androidx.compose.ui.text.TextStyle",
         "import androidx.compose.ui.text.font.Font",
         "import androidx.compose.ui.text.font.FontFamily",
-        "import androidx.compose.ui.text.font.FontVariation",
-        "import androidx.compose.ui.text.ExperimentalTextApi",
         "import androidx.compose.ui.text.font.FontWeight",
         "import androidx.compose.ui.unit.dp",
         "import androidx.compose.ui.unit.em",
@@ -88,10 +86,11 @@ def main() -> int:
         linhas.append(f"    {k} = {hex_arg(usadas[k])},")
     linhas += [")", ""]
 
-    # Tipografia: as famílias vêm do design (Space Grotesk, Geist, JetBrains Mono — OFL, em
-    # `res/font/`). São **fontes variáveis**: um ficheiro por família, com o eixo de peso, e o
-    # `FontVariation` é o que dá o peso pedido (sem ele o Android desenhava sempre o 400, mesmo
-    # num título de 600). As fontes de sistema ficam como último recurso.
+    # Tipografia: as famílias vêm do design (Space Grotesk, Geist, JetBrains Mono — OFL). As
+    # variáveis ficam em `design/fontes/`; a app usa **instâncias estáticas**, um ficheiro por peso
+    # (`res/font/<familia>_<peso>.ttf`, feitas por tools/make-static-fonts.py). Com o ficheiro
+    # variável e `FontVariation`, o Compose desenhava sempre a instância por omissão (Light no
+    # Space Grotesk) e o negrito era sintético — visto no S10+ em 2026-12-18.
     FAMILIAS = {
         "Space Grotesk": ("SpaceGrotesk", "space_grotesk"),
         "Geist": ("Geist", "geist"),
@@ -101,14 +100,10 @@ def main() -> int:
         "// Escala tipográfica do design. `mono` para as strings técnicas (ids, comandos, JSON).",
     ]
     for nome, (val, res) in FAMILIAS.items():
-        linhas.append(f"// {nome} (OFL): variável, eixo wght 100–900.")
-        linhas.append("@OptIn(ExperimentalTextApi::class)")
+        linhas.append(f"// {nome} (OFL): instâncias estáticas 400–700 (tools/make-static-fonts.py).")
         linhas.append(f"val {val} = FontFamily(")
         for w in (400, 500, 600, 700):
-            linhas.append(
-                f"    Font(R.font.{res}, weight = FontWeight.W{w}, "
-                f"variationSettings = FontVariation.Settings(FontVariation.weight({w}))),"
-            )
+            linhas.append(f"    Font(R.font.{res}_{w}, weight = FontWeight.W{w}),")
         linhas.append(")")
     linhas += [
         "val Mono = JetBrainsMono",
