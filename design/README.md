@@ -49,8 +49,12 @@ Isso produz o `darkColorScheme` (as cores nomeadas do design são nomes Material
 1:1), a escala tipográfica, as **famílias de fontes** e a escala de espaçamento (`Espaco`).
 
 As três fontes do design — **Space Grotesk** (títulos), **Geist** (texto) e **JetBrains Mono**
-(técnico) — estão empacotadas em `app/app/src/main/res/font/`, em versão **variável** (um ficheiro
-por família, com o eixo de peso; o `FontVariation` no `Tema.kt` é o que dá o peso pedido). São
+(técnico) — vivem em `design/fontes/` em versão **variável** (um ficheiro por família, com o eixo
+de peso) e vão para a app em **instâncias estáticas**, uma por peso (400–700), em
+`app/app/src/main/res/font/<familia>_<peso>.ttf`. Com o ficheiro variável e `FontVariation`, o
+Compose desenhava sempre a instância por omissão (Light, no Space Grotesk) e o negrito era
+sintético. Para as refazer: `.work/venv-fontes/bin/python tools/make-static-fonts.py` (precisa do
+`fonttools`) e depois `./tools/design-to-compose.py`. São
 OFL-1.1: o texto integral da licença está em `assets/licenses.json` (ecrã *Ajustes → Backup e
 licenças*) e a atribuição em [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) §8.
 

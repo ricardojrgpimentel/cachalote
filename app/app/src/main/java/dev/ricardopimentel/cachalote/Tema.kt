@@ -9,8 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -56,29 +54,26 @@ val cachaloteColors = darkColorScheme(
 )
 
 // Escala tipográfica do design. `mono` para as strings técnicas (ids, comandos, JSON).
-// Space Grotesk (OFL): variável, eixo wght 100–900.
-@OptIn(ExperimentalTextApi::class)
+// Space Grotesk (OFL): instâncias estáticas 400–700 (tools/make-static-fonts.py).
 val SpaceGrotesk = FontFamily(
-    Font(R.font.space_grotesk, weight = FontWeight.W400, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.space_grotesk, weight = FontWeight.W500, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-    Font(R.font.space_grotesk, weight = FontWeight.W600, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
-    Font(R.font.space_grotesk, weight = FontWeight.W700, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.space_grotesk_400, weight = FontWeight.W400),
+    Font(R.font.space_grotesk_500, weight = FontWeight.W500),
+    Font(R.font.space_grotesk_600, weight = FontWeight.W600),
+    Font(R.font.space_grotesk_700, weight = FontWeight.W700),
 )
-// Geist (OFL): variável, eixo wght 100–900.
-@OptIn(ExperimentalTextApi::class)
+// Geist (OFL): instâncias estáticas 400–700 (tools/make-static-fonts.py).
 val Geist = FontFamily(
-    Font(R.font.geist, weight = FontWeight.W400, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.geist, weight = FontWeight.W500, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-    Font(R.font.geist, weight = FontWeight.W600, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
-    Font(R.font.geist, weight = FontWeight.W700, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.geist_400, weight = FontWeight.W400),
+    Font(R.font.geist_500, weight = FontWeight.W500),
+    Font(R.font.geist_600, weight = FontWeight.W600),
+    Font(R.font.geist_700, weight = FontWeight.W700),
 )
-// JetBrains Mono (OFL): variável, eixo wght 100–900.
-@OptIn(ExperimentalTextApi::class)
+// JetBrains Mono (OFL): instâncias estáticas 400–700 (tools/make-static-fonts.py).
 val JetBrainsMono = FontFamily(
-    Font(R.font.jetbrains_mono, weight = FontWeight.W400, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.jetbrains_mono, weight = FontWeight.W500, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-    Font(R.font.jetbrains_mono, weight = FontWeight.W600, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
-    Font(R.font.jetbrains_mono, weight = FontWeight.W700, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.jetbrains_mono_400, weight = FontWeight.W400),
+    Font(R.font.jetbrains_mono_500, weight = FontWeight.W500),
+    Font(R.font.jetbrains_mono_600, weight = FontWeight.W600),
+    Font(R.font.jetbrains_mono_700, weight = FontWeight.W700),
 )
 val Mono = JetBrainsMono
 
