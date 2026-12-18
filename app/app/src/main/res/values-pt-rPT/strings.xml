@@ -355,6 +355,8 @@
     <string name="acessibilidade_servico_desligado">serviço desligado — sem ele o agente só envia notificações</string>
     <string name="acessibilidade_servico_ligado">serviço ligado — o agente consegue ver e tocar no ecrã</string>
     <string name="areas_actualizadas">áreas permitidas actualizadas — motor reiniciado</string>
+    <string name="autorizacao_dada">autorizado</string>
+    <string name="autorizacao_recusada">pedido recusado</string>
     <string name="autorizacao_pedido">o agente pede autorização: %1$s</string>
     <string name="backup_exportado_sem_segredos">definições exportadas (sem a chave nem o token — de propósito)</string>
     <string name="backup_restaurado">backup restaurado (%1$d definições); a chave tem de ser reposta à mão, se for preciso</string>
