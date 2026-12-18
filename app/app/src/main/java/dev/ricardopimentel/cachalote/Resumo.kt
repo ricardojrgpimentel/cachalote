@@ -72,7 +72,7 @@ private fun CartaoTurnos(vm: MainViewModel) {
             Text(
                 stringResource(R.string.resumo_turnos_vazio),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             // O mais recente primeiro: é o que interessa depois de um turno.
@@ -85,7 +85,7 @@ private fun CartaoTurnos(vm: MainViewModel) {
                         stringResource(R.string.telemetria_turno_label, t.numero),
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(78.dp),
                     )
                     Text(
@@ -100,7 +100,7 @@ private fun CartaoTurnos(vm: MainViewModel) {
             Text(
                 stringResource(R.string.resumo_turnos_nota),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -132,7 +132,7 @@ private fun CartaoConsumo(vm: MainViewModel) {
             Text(
                 stringResource(R.string.resumo_sem_numeros),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             Row(verticalAlignment = Alignment.Bottom) {
@@ -184,13 +184,13 @@ private fun CartaoDiagnostico(vm: MainViewModel) {
             vm.embeddedMode -> Text(
                 stringResource(R.string.resumo_embutido),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             d == null -> Text(
                 stringResource(R.string.resumo_nao_verificado),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             else -> {
@@ -221,7 +221,7 @@ private fun CartaoDiagnostico(vm: MainViewModel) {
                     stringResource(R.string.resumo_base, d.optString("base")),
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val secoes = d.optJSONArray("secoes")
                 if (secoes != null) {
@@ -238,7 +238,7 @@ private fun CartaoDiagnostico(vm: MainViewModel) {
                     Text(
                         stringResource(R.string.resumo_verde, secoes.length()),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -271,14 +271,14 @@ private fun CartaoFila(vm: MainViewModel) {
             Text(
                 if (pendentes == 0) stringResource(R.string.fila_vazia) else stringResource(R.string.fila_quantas, pendentes),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (vm.tarefas.isEmpty()) {
             Text(
                 stringResource(R.string.fila_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             vm.tarefas.take(8).forEach { t ->
@@ -291,7 +291,7 @@ private fun CartaoFila(vm: MainViewModel) {
                             Tarefa.FALHADA -> stringResource(R.string.fila_falhada)
                             else -> stringResource(R.string.fila_pendente)
                         },
-                        cor = if (t.estado == Tarefa.PENDENTE) MaterialTheme.colorScheme.secondary
+                        cor = if (t.estado == Tarefa.PENDENTE) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.primaryContainer,
                     )
                 }
