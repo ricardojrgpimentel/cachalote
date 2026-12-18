@@ -141,7 +141,7 @@ fun MedidorDeContexto(uso: Uso?, largura: androidx.compose.ui.unit.Dp = 34.dp) {
             stringResource(R.string.contexto_curto, uso.percentagem),
             style = MaterialTheme.typography.labelSmall,
             fontFamily = Mono,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
         Box(
@@ -228,7 +228,7 @@ fun FilaCard(
                         Icon(
                             Icons.AutoMirrored.Filled.List,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
@@ -242,7 +242,7 @@ fun FilaCard(
                             else stringResource(R.string.fila_quantas, pendentes.size),
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = Mono,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
                         if (aCorrer) {
@@ -321,7 +321,7 @@ fun FilaCard(
                 Text(
                     stringResource(R.string.fila_e_mais, pendentes.size - 4),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // "Limpar concluídas" só existe quando há concluídas — no desenho não está na tira,
@@ -409,7 +409,7 @@ fun CapabilityToggles(
                 Icon(
                     d?.icone ?: Icons.Filled.Tune,
                     contentDescription = null,
-                    tint = if (ligado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondary,
+                    tint = if (ligado) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
@@ -423,14 +423,14 @@ fun CapabilityToggles(
                             Text(
                                 stringResource(it),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     Text(
                         stringResource(d?.texto ?: R.string.cap_desconhecida_texto),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(
@@ -614,7 +614,7 @@ fun PainelDeAutorizacao(
                     ) {
                         Text(
                             if (sel) "\u25C9" else "\u25CB",
-                            color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
+                            color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.size(10.dp))
                         Text(
@@ -641,7 +641,7 @@ fun PainelDeAutorizacao(
             rodape,
             style = MaterialTheme.typography.labelSmall,
             fontFamily = Mono,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -710,7 +710,7 @@ fun CabecalhoDeAtividade(
                             pensamentos.size,
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -734,7 +734,7 @@ fun CabecalhoDeAtividade(
             Icon(
                 if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                 contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
-                tint = MaterialTheme.colorScheme.secondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -795,7 +795,7 @@ fun CartaoFerramenta(line: ChatLine) {
                     Icon(
                         if (aberto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         contentDescription = stringResource(if (aberto) R.string.esconder else R.string.mostrar),
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -887,7 +887,7 @@ fun BlocoDePensamento(texto: String) {
                 contentDescription = stringResource(
                     if (aberto) R.string.pensamento_esconder else R.string.pensamento_ver,
                 ),
-                tint = MaterialTheme.colorScheme.secondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -929,7 +929,7 @@ fun CartaoModoYolo(
                 Icon(
                     Icons.Filled.Warning,
                     contentDescription = null,
-                    tint = if (ligado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+                    tint = if (ligado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
@@ -1071,7 +1071,7 @@ fun ListaDeConversas(
                     },
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp),
                 )
                 OutlinedTextField(
@@ -1095,7 +1095,7 @@ fun ListaDeConversas(
                     Text(
                         stringResource(R.string.conversa_sem_resultado, busca),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }
@@ -1341,7 +1341,7 @@ fun LicensesBody(
                         Text(
                             lic.licenca,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -1354,7 +1354,7 @@ fun LicensesBody(
         Text(
             aberta.licenca + " · " + aberta.url,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         LazyColumn(modifier = Modifier.padding(top = 8.dp).heightIn(max = 420.dp)) {
             item {
@@ -1375,7 +1375,7 @@ fun LicensesBody(
 
 /** Micro-etiqueta em maiúsculas com tracking — o rótulo do design («RESUMO DA APP»). */
 @Composable
-fun Etiqueta(texto: String, modifier: Modifier = Modifier, cor: Color = MaterialTheme.colorScheme.secondary) {
+fun Etiqueta(texto: String, modifier: Modifier = Modifier, cor: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
         texto.uppercase(),
         modifier = modifier,
@@ -1387,7 +1387,7 @@ fun Etiqueta(texto: String, modifier: Modifier = Modifier, cor: Color = Material
 
 /** Pill pequeno com contorno subtil — o «ON-DEVICE» / «HTTPS ONLY» do design. */
 @Composable
-fun Chip(texto: String, cor: Color = MaterialTheme.colorScheme.secondary) {
+fun Chip(texto: String, cor: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
         texto.uppercase(),
         style = MaterialTheme.typography.labelSmall,
@@ -1427,7 +1427,7 @@ fun LinhaValor(rotulo: String, valor: String, cor: Color? = null) {
         Text(
             rotulo,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -1444,7 +1444,7 @@ fun LinhaValor(rotulo: String, valor: String, cor: Color? = null) {
 fun LinhaVerificacao(texto: String, estado: String, valor: String = "") {
     val cor = when (estado) {
         "ok" -> MaterialTheme.colorScheme.primaryContainer
-        "aviso" -> MaterialTheme.colorScheme.secondary
+        "aviso" -> Aviso
         else -> MaterialTheme.colorScheme.error
     }
     val glifo = when (estado) {
@@ -1502,6 +1502,9 @@ internal fun recursoDaFerramenta(nome: String): Int? {
  * `**x**` quer mesmo os asteriscos). Os erros também ficam em texto — são mensagens técnicas, não
  * prosa formatada.
  */
+/** Âmbar de aviso do design (`#f59e0b` no Resumo do Stitch) — o Material 3 não tem este papel. */
+val Aviso = Color(0xFFF59E0B)
+
 @Composable
 fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
     // A análise do markdown faz-se uma vez por texto, não em cada recomposição: ao rolar uma
@@ -1533,7 +1536,7 @@ fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
                     Text(
                         bloco.marcador,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         spansParaTexto(bloco.spans),
@@ -1557,7 +1560,7 @@ fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
                         spansParaTexto(bloco.spans),
                         style = MaterialTheme.typography.bodyMedium,
                         fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 is Bloco.Codigo -> Box(
@@ -1572,7 +1575,7 @@ fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
                         bloco.linhas.joinToString("\n"),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         softWrap = false,
                     )
                 }
@@ -1606,7 +1609,7 @@ private fun TabelaDeMarkdown(linhas: List<List<String>>, cor: Color) {
                         spansParaTexto(analisadas[i][j]),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (i == 0) cor else MaterialTheme.colorScheme.secondary,
+                        color = if (i == 0) cor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -1690,7 +1693,7 @@ fun CartaoInstalarMotor(
                 Text(
                     stringResource(R.string.instalar_espaco),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 LinearProgressIndicator(
@@ -1701,12 +1704,12 @@ fun CartaoInstalarMotor(
                     "$passo  ·  ${(fracao * 100).toInt()}%",
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     stringResource(R.string.instalar_nao_sair),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -1778,7 +1781,7 @@ fun Bloco(titulo: String, nota: String? = null, conteudo: @Composable ColumnScop
                 Text(
                     nota,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             conteudo()
@@ -1812,7 +1815,7 @@ fun Acao(
             Text(
                 nota,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (destaque) {

@@ -409,7 +409,7 @@ private fun ConfigPickerDialog(vm: MainViewModel, opt: ConfigOption) {
                 stringResource(R.string.escolha_actual, opt.currentLabel),
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = Mono,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
             LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
@@ -753,7 +753,7 @@ private fun CartaoTesteExecucao(vm: MainViewModel) {
             Text(
                 stringResource(R.string.testar_execucao_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(vm.embedTest, fontFamily = Mono, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = { vm.testEmbeddedNode() }, enabled = !vm.busy) { Text(stringResource(R.string.testar_execucao)) }
@@ -770,7 +770,7 @@ private fun CartaoKernelDownload(vm: MainViewModel) {
             Text(
                 stringResource(R.string.kernel_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = vm.kernelUrlText,
@@ -793,7 +793,7 @@ private fun CartaoCapacidades(vm: MainViewModel) {
             Text(
                 stringResource(R.string.capacidades_explicacao),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             FlowRow(
@@ -855,7 +855,7 @@ private fun CartaoAreasBash(vm: MainViewModel) {
             Text(
                 stringResource(R.string.areas_bash_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = vm.allowedRootsText,
@@ -882,7 +882,7 @@ private fun CartaoMcp(vm: MainViewModel) {
             Text(
                 stringResource(R.string.mcp_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // O exemplo é uma linha de JSON com 159 caracteres (190 em português) e **sem um
             // único espaço**: num Text normal o motor de texto parte-o a meio dos identificadores
@@ -900,14 +900,14 @@ private fun CartaoMcp(vm: MainViewModel) {
                     stringResource(R.string.mcp_exemplo),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     softWrap = false,
                 )
             }
             Text(
                 stringResource(R.string.mcp_aviso),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = vm.mcpJsonText,
@@ -1006,7 +1006,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
                     R.string.vscreen_display_id,
                     if (vm.vscreenRunning) id.toString() else "\u2014",
                 ),
-                cor = if (vm.vscreenRunning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                cor = if (vm.vscreenRunning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -1022,9 +1022,9 @@ private fun CartaoVscreen(vm: MainViewModel) {
                         vm.vscreenRunning && vm.vscreenAoVivo ->
                             stringResource(R.string.ao_vivo) to MaterialTheme.colorScheme.primary
                         vm.vscreenRunning ->
-                            stringResource(R.string.vscreen_em_pausa) to MaterialTheme.colorScheme.secondary
+                            stringResource(R.string.vscreen_em_pausa) to MaterialTheme.colorScheme.onSurfaceVariant
                         else ->
-                            stringResource(R.string.vscreen_parado) to MaterialTheme.colorScheme.secondary
+                            stringResource(R.string.vscreen_parado) to MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     ChipComPonto(textoChip, corChip)
                     Spacer(Modifier.size(10.dp))
@@ -1032,13 +1032,13 @@ private fun CartaoVscreen(vm: MainViewModel) {
                         if (vm.vscreenLargura > 0) "${vm.vscreenLargura}\u00D7${vm.vscreenAltura} @ ${vm.vscreenHz} Hz" else "\u2014",
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     Icon(
                         Icons.Filled.Cast,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.size(6.dp))
@@ -1085,7 +1085,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
                         vm.vscreenKb,
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Ponto(if (vm.vscreenRunning) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outline)
@@ -1094,7 +1094,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
                         stringResource(R.string.vscreen_latencia, vm.vscreenLatenciaMs),
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -1192,7 +1192,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
                 ) {
                     Ponto(MaterialTheme.colorScheme.error, 8)
                     Spacer(Modifier.size(5.dp))
-                    Ponto(MaterialTheme.colorScheme.secondary, 8)
+                    Ponto(MaterialTheme.colorScheme.onSurfaceVariant, 8)
                     Spacer(Modifier.size(5.dp))
                     Ponto(MaterialTheme.colorScheme.primaryContainer, 8)
                     Spacer(Modifier.size(12.dp))
@@ -1200,7 +1200,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
                         "$ cachalote-agent --display-target=$idTexto",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(
@@ -1296,7 +1296,7 @@ private fun CartaoBackup(vm: MainViewModel) {
             Text(
                 stringResource(R.string.backup_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val exportar = rememberLauncherForActivityResult(
                 androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
@@ -1332,7 +1332,7 @@ private fun CartaoLicencas(vm: MainViewModel) {
             Text(
                 stringResource(R.string.licencas_texto),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = { vm.carregarLicencas() }, enabled = !vm.busy) {
                 Text(stringResource(R.string.ver_licencas))
@@ -1421,13 +1421,13 @@ private fun OnboardingCard(vm: MainViewModel) {
                     Text(
                         label,
                         modifier = Modifier.weight(1f),
-                        color = if (done) MaterialTheme.colorScheme.secondary else Color.Unspecified,
+                        color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                     )
                     if (!done && action.first.isNotBlank() && !action.first.startsWith("(")) {
                         TextButton(onClick = action.second, enabled = !vm.busy) { Text(action.first) }
                     } else if (!done) {
                         Text(action.first, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -1483,7 +1483,7 @@ private fun BlocoMotor(vm: MainViewModel) {
     ) {
         Chip(
             if (vm.connected) stringResource(R.string.estado_ligado) else stringResource(R.string.estado_desligado),
-            cor = if (vm.connected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondary,
+            cor = if (vm.connected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (embutido) {
             Acao(
@@ -1560,7 +1560,7 @@ private fun BlocoMotor(vm: MainViewModel) {
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = Mono,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = { vm.refreshStatus(consultarSistema = true) }, enabled = !vm.busy) {
@@ -1600,7 +1600,7 @@ private fun BlocoModo(vm: MainViewModel, ctx: android.content.Context) {
             stringResource(R.string.conversas_deste_modo, vm.workspacePath),
             style = MaterialTheme.typography.labelSmall,
             fontFamily = Mono,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // Sem motor instalado, o cartão que o instala — a app já leva tudo o que precisa.
         if (vm.daemonInstalled != true && vm.modeKind != DaemonController.Mode.EMBEDDED) {
@@ -1656,7 +1656,7 @@ private fun BlocoModo(vm: MainViewModel, ctx: android.content.Context) {
                     vm.embeddedInfo,
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -1691,7 +1691,7 @@ private fun LinhaDeModo(etiqueta: String, nota: String, activo: Boolean, enabled
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(etiqueta, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = cor)
-            Text(nota, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(nota, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -1761,7 +1761,7 @@ private fun BlocoTecnico(vm: MainViewModel) {
                 Icon(
                     if (tecnicos) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -1776,7 +1776,7 @@ private fun BlocoTecnico(vm: MainViewModel) {
                     ),
                     fontFamily = Mono,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Text(
@@ -2169,7 +2169,7 @@ private fun ConversaScreen(vm: MainViewModel) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.dispensar_aviso),
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -2231,7 +2231,7 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
                         modelo,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -2246,7 +2246,7 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
             Text(
                 stringResource(R.string.a_reconectar),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         // Menu de overflow, como o design o pede: o modelo e o esforço vivem aqui, e não em chips
@@ -2258,7 +2258,7 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
                 Icon(
                     Icons.Filled.MoreVert,
                     contentDescription = stringResource(R.string.menu_conversa),
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             DropdownMenu(expanded = menuAberto, onDismissRequest = { menuAberto = false }) {
@@ -2271,7 +2271,7 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
                                     opt.currentLabel,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontFamily = Mono,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         },
@@ -2374,7 +2374,7 @@ private fun EstadoDeTrabalho(vm: MainViewModel) {
         Text(
             frase + ".".repeat(pontos),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -2415,7 +2415,7 @@ private fun LinhaDeTelemetria(vm: MainViewModel, segundos: Long) {
             partes.joinToString("  ·  "),
             style = MaterialTheme.typography.labelSmall,
             fontFamily = Mono,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             // Uma linha, sempre: o que não couber desvanece no fim em vez de empurrar a conversa
             // para baixo e partir o «·» a meio de um número (era o que se via a 360 dp).
             maxLines = 1,
@@ -2474,7 +2474,7 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
                     Icon(
                         Icons.Filled.AttachFile,
                         contentDescription = stringResource(R.string.anexar),
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 TextField(
@@ -2513,7 +2513,7 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
                         Icon(
                             Icons.Filled.Mic,
                             contentDescription = stringResource(R.string.ditar_texto),
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

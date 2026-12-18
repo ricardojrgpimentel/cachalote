@@ -115,7 +115,7 @@ fun Assistente(vm: MainViewModel, onConcluir: () -> Unit) {
         Text(
             stringResource(R.string.wizard_rodape),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
         Row(
@@ -257,12 +257,12 @@ private fun EscolhaDoModo(vm: MainViewModel) {
                         vm.embeddedInfo,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         stringResource(R.string.wizard_kernel_a_preparar_aviso),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -306,7 +306,7 @@ private fun EscolhaDoModo(vm: MainViewModel) {
                 ),
                 // Prosa, não telemetria: fonte de texto (a frase é longa).
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -408,7 +408,7 @@ private fun LigarMotor(vm: MainViewModel) {
                         Text(
                             stringResource(R.string.wizard_motor_estado),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(
@@ -438,7 +438,7 @@ private fun LigarMotor(vm: MainViewModel) {
                             vm.embeddedInfo,
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = Mono,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -482,7 +482,7 @@ private fun LigarMotor(vm: MainViewModel) {
                                 vm.shizukuState,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontFamily = Mono,
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -557,7 +557,7 @@ private fun LigarMotor(vm: MainViewModel) {
                     Text(
                         stringResource(R.string.wizard_motor_embutido_nota),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
@@ -577,7 +577,7 @@ private fun LigarMotor(vm: MainViewModel) {
                     Text(
                         stringResource(R.string.ligar_daemon_nota),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
@@ -596,7 +596,7 @@ private fun LigarMotor(vm: MainViewModel) {
                     Text(
                         stringResource(R.string.obter_token_nota),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
@@ -648,7 +648,7 @@ private fun DarAcesso(vm: MainViewModel, ctx: android.content.Context) {
             Text(
                 stringResource(R.string.wizard_acesso_nota),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -681,7 +681,7 @@ private fun DarChave(vm: MainViewModel) {
             Text(
                 stringResource(if (embutido) R.string.chave_explicacao_embutida else R.string.chave_explicacao),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -713,7 +713,7 @@ private fun EscolherPoderes(vm: MainViewModel, ctx: android.content.Context) {
             Text(
                 stringResource(R.string.capacidades_explicacao),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
