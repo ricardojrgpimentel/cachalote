@@ -49,6 +49,11 @@
     <string name="cabecalho_motor_desligado">motor DSH no telefone · desligado</string>
     <string name="cabecalho_motor_ligado">motor DSH no telefone · ligado</string>
     <string name="cabecalho_motor_a_ligar">motor DSH no telefone · a ligar…</string>
+    <string name="motor_no_telefone">motor DSH no telefone</string>
+    <string name="motor_curto">motor DSH %1$s</string>
+    <string name="motor_estado_ligado">ligado</string>
+    <string name="motor_estado_a_ligar">a ligar…</string>
+    <string name="motor_estado_desligado">desligado</string>
     <string name="capacidades_explicacao">O agente pede; tu decides. Cada pedido fica registado em baixo.</string>
     <string name="capacidades_titulo">Capacidades autorizadas</string>
     <string name="chave_acesso">Acesso ao provedor</string>
@@ -71,6 +76,9 @@
     <string name="chave_zero">zero rastreio</string>
     <string name="conversa_contagem">%1$d conversas</string>
     <string name="conversa_contagem_uma">1 conversa</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_activas">Activas</string>
+    <string name="filtro_fechadas">Fechadas</string>
     <string name="conversa_nova">Nova</string>
     <string name="conversa_nova_longa">Nova conversa</string>
     <string name="conversa_vazia_texto">Escreve a primeira mensagem e o agente começa a trabalhar.</string>

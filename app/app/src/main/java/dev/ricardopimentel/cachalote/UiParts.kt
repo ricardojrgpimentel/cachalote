@@ -95,6 +95,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -1027,8 +1033,12 @@ fun ListaDeConversas(
     onApagar: (String) -> Unit = {},
 ) {
     var busca by rememberSaveable { mutableStateOf("") }
-    val filtradas = remember(conversas, busca) {
-        if (busca.isBlank()) conversas else conversas.filter { conversaCorresponde(it, busca) }
+    // Os filtros do desenho (Todas / Activas / Fechadas): 0, 1, 2.
+    var filtro by rememberSaveable { mutableStateOf(0) }
+    val filtradas = remember(conversas, busca, filtro) {
+        conversas
+            .filter { when (filtro) { 1 -> it.activa; 2 -> !it.activa; else -> true } }
+            .filter { busca.isBlank() || conversaCorresponde(it, busca) }
     }
     Box(modifier = Modifier.fillMaxSize()) {
         if (conversas.isEmpty()) {
@@ -1051,7 +1061,7 @@ fun ListaDeConversas(
                 Text(
                     stringResource(R.string.conversa_vazia_texto),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.size(4.dp))
@@ -1063,17 +1073,32 @@ fun ListaDeConversas(
             }
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
-                Text(
-                    when {
-                        busca.isNotBlank() -> stringResource(R.string.conversa_contagem_filtro, filtradas.size, conversas.size)
-                        conversas.size == 1 -> stringResource(R.string.conversa_contagem_uma)
-                        else -> stringResource(R.string.conversa_contagem, conversas.size)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = Mono,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp),
-                )
+                // A barra de filtros do desenho: pílulas à esquerda, a contagem em mono à direita.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.5f))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(R.string.filtro_todas, R.string.filtro_activas, R.string.filtro_fechadas)
+                        .forEachIndexed { i, r -> PilulaDeFiltro(stringResource(r), filtro == i) { filtro = i } }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        when {
+                            busca.isNotBlank() || filtro != 0 ->
+                                stringResource(R.string.conversa_contagem_filtro, filtradas.size, conversas.size)
+                            conversas.size == 1 -> stringResource(R.string.conversa_contagem_uma)
+                            else -> stringResource(R.string.conversa_contagem, conversas.size)
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = Mono,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.15f))
                 OutlinedTextField(
                     value = busca,
                     onValueChange = { busca = it },
@@ -1087,9 +1112,16 @@ fun ListaDeConversas(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(50),
                     textStyle = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        focusedBorderColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                        unfocusedLeadingIconColor = MaterialTheme.colorScheme.outline,
+                    ),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).height(48.dp),
                 )
                 if (filtradas.isEmpty()) {
                     Text(
@@ -1102,7 +1134,7 @@ fun ListaDeConversas(
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(filtradas, key = { it.id }) { c ->
                         LinhaDeConversa(c, onAbrir, onApagar)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                     }
                 }
             }
@@ -1114,10 +1146,13 @@ fun ListaDeConversas(
             ExtendedFloatingActionButton(
                 onClick = onNova,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = RoundedCornerShape(16.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.nova_sessao))
                 Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.conversa_nova))
+                Text(stringResource(R.string.conversa_nova), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1174,47 +1209,60 @@ private fun LinhaDeConversa(c: ItemConversa, onAbrir: (String) -> Unit, onApagar
             // **Opaco**, nunca transparente: esta linha é o *conteúdo* do `SwipeToDismissBox` e o
             // fundo vermelho do deslize vive por trás dela. Transparente, a lista inteira ficava
             // vermelha (visto no S10+ a 2026-11-04 — todas as linhas, não só a que se arrastava).
+            // (a activa: surface-container-high a 60% sobre a surface, já composto — tem de ser opaco)
             .background(
-                if (c.activa) MaterialTheme.colorScheme.surfaceContainerHigh
+                if (c.activa) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f)
+                    .compositeOver(MaterialTheme.colorScheme.surface)
                 else MaterialTheme.colorScheme.surface,
             )
             // A barra de acento da linha activa, como a linha seleccionada do WhatsApp.
             .drawBehind {
-                if (c.activa) drawRect(color = destaque, size = Size(3.dp.toPx(), size.height))
+                if (c.activa) drawRect(color = destaque, size = Size(3.5.dp.toPx(), size.height))
             }
-            .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // O avatar do desenho: círculo de 40dp com as iniciais em mono; a activa em teal translúcido.
+        val corDoAvatar = when {
+            c.falhou -> MaterialTheme.colorScheme.error
+            c.activa -> destaque
+            else -> null
+        }
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(50))
-                .background(
-                    if (c.activa) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHighest,
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(corDoAvatar?.copy(alpha = 0.15f) ?: MaterialTheme.colorScheme.surfaceContainerHigh)
+                .border(
+                    1.dp,
+                    corDoAvatar?.copy(alpha = 0.4f) ?: MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                    CircleShape,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 iniciais(c.titulo),
-                style = MaterialTheme.typography.labelLarge,
-                fontFamily = Mono,
-                color = if (c.activa) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (c.activa) FontWeight.Bold else FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+                color = corDoAvatar ?: MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 c.titulo,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.size(2.dp))
             Text(
                 c.previa,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
+                color = if (c.activa) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1228,15 +1276,48 @@ private fun LinhaDeConversa(c: ItemConversa, onAbrir: (String) -> Unit, onApagar
                 c.quando,
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = Mono,
-                color = MaterialTheme.colorScheme.secondary,
+                color = if (c.activa) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
             )
             when {
                 c.falhou -> Chip(stringResource(R.string.sessao_estado_falhou), cor = MaterialTheme.colorScheme.error)
-                c.activa -> Chip(stringResource(R.string.sessao_estado_activa), cor = MaterialTheme.colorScheme.primaryContainer)
+                // «ACTIVA» é um selo cheio (teal com texto escuro), não um contorno.
+                c.activa -> Text(
+                    stringResource(R.string.sessao_estado_activa).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.5.sp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(destaque)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
             }
         }
     }
     }
+}
+
+/** Uma pílula da barra de filtros: cheia (teal) quando escolhida, contornada quando não. */
+@Composable
+private fun PilulaDeFiltro(texto: String, escolhida: Boolean, onClick: () -> Unit) {
+    Text(
+        texto,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = if (escolhida) FontWeight.SemiBold else FontWeight.Medium,
+        color = if (escolhida) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (escolhida) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
+            .then(
+                if (escolhida) Modifier
+                else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), CircleShape)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (escolhida) 14.dp else 12.dp, vertical = 4.dp),
+    )
 }
 
 /**
@@ -1368,6 +1449,16 @@ fun LicensesBody(
     }
 }
 
+/**
+ * Texto em markdown, para as mensagens do agente.
+ *
+ * Só o **agente** passa por aqui: o que o dono escreve mostra-se como ele o escreveu (se escrever
+ * `**x**` quer mesmo os asteriscos). Os erros também ficam em texto — são mensagens técnicas, não
+ * prosa formatada.
+ */
+/** Âmbar de aviso do design (`#f59e0b` no Resumo do Stitch) — o Material 3 não tem este papel. */
+val Aviso = Color(0xFFF59E0B)
+
 // ---------------------------------------------------------------------------------------------
 // Peças do design (Stitch): micro-etiquetas, chips, barras e linhas de tabela. Ficam aqui para o
 // Resumo, os Ajustes e a Chave falarem a mesma língua visual — era o que faltava da auditoria de
@@ -1494,16 +1585,6 @@ internal fun recursoDaFerramenta(nome: String): Int? {
         else -> null
     }
 }
-
-/**
- * Texto em markdown, para as mensagens do agente.
- *
- * Só o **agente** passa por aqui: o que o dono escreve mostra-se como ele o escreveu (se escrever
- * `**x**` quer mesmo os asteriscos). Os erros também ficam em texto — são mensagens técnicas, não
- * prosa formatada.
- */
-/** Âmbar de aviso do design (`#f59e0b` no Resumo do Stitch) — o Material 3 não tem este papel. */
-val Aviso = Color(0xFFF59E0B)
 
 @Composable
 fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {

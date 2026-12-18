@@ -49,6 +49,11 @@
     <string name="cabecalho_motor_desligado">DSH engine on the phone · disconnected</string>
     <string name="cabecalho_motor_ligado">DSH engine on the phone · connected</string>
     <string name="cabecalho_motor_a_ligar">DSH engine on the phone · connecting…</string>
+    <string name="motor_no_telefone">DSH engine on the phone</string>
+    <string name="motor_curto">DSH engine %1$s</string>
+    <string name="motor_estado_ligado">connected</string>
+    <string name="motor_estado_a_ligar">connecting…</string>
+    <string name="motor_estado_desligado">disconnected</string>
     <string name="capacidades_explicacao">The agent asks; you decide. Every request is logged below.</string>
     <string name="capacidades_titulo">Allowed capabilities</string>
     <string name="chave_acesso">Provider access</string>
@@ -71,6 +76,9 @@
     <string name="chave_zero">zero tracking</string>
     <string name="conversa_contagem">%1$d conversations</string>
     <string name="conversa_contagem_uma">1 conversation</string>
+    <string name="filtro_todas">All</string>
+    <string name="filtro_activas">Active</string>
+    <string name="filtro_fechadas">Closed</string>
     <string name="conversa_nova">New</string>
     <string name="conversa_nova_longa">New conversation</string>
     <string name="conversa_vazia_texto">Write the first message and the agent starts working.</string>
