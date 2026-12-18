@@ -215,26 +215,7 @@ fun CachaloteApp() {
                 modifier = Modifier.imePadding(),
                 bottomBar = {
                     // Durante o assistente não há barra: há um caminho a seguir, não abas.
-                    if (vm.wizardConcluido && !emConversa) NavigationBar {
-                        NavigationBarItem(
-                            selected = tab == 0,
-                            onClick = { tab = 0 },
-                            icon = { Icon(Icons.Filled.Chat, null) },
-                            label = { Text(stringResource(R.string.aba_conversa)) },
-                        )
-                        NavigationBarItem(
-                            selected = tab == 1,
-                            onClick = { tab = 1 },
-                            icon = { Icon(Icons.Filled.MonitorHeart, null) },
-                            label = { Text(stringResource(R.string.aba_resumo)) },
-                        )
-                        NavigationBarItem(
-                            selected = tab == 2,
-                            onClick = { tab = 2 },
-                            icon = { Icon(Icons.Filled.Settings, null) },
-                            label = { Text(stringResource(R.string.aba_ajustes)) },
-                        )
-                    }
+                    if (vm.wizardConcluido && !emConversa) BarraDeAbas(tab) { tab = it }
                 },
             ) { pad ->
                 // A faixa de erro flutua **por cima** do ecrã (ver abaixo), e não como irmão que
@@ -300,6 +281,53 @@ fun CachaloteApp() {
                     }
                 }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * A barra de abas do desenho (design/ecras/ajustes-android.html): 64 dp sobre surface-container-low,
+ * filete de cima, e a aba escolhida em teal com um fundo discreto à volta — não a pílula cheia do
+ * `NavigationBar` do Material, que destoava do resto.
+ */
+@Composable
+private fun BarraDeAbas(tab: Int, onTab: (Int) -> Unit) {
+    val filete = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .drawBehind { drawLine(filete, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .navigationBarsPadding()
+            .height(64.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(
+            Triple(Icons.Filled.Terminal, R.string.aba_conversa, 0),
+            Triple(Icons.Filled.Analytics, R.string.aba_resumo, 1),
+            Triple(Icons.Filled.Tune, R.string.aba_ajustes, 2),
+        ).forEach { (icone, rotulo, i) ->
+            val escolhida = tab == i
+            val cor = if (escolhida) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (escolhida) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else Color.Transparent)
+                    .selectable(selected = escolhida, role = androidx.compose.ui.semantics.Role.Tab) { onTab(i) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(icone, contentDescription = null, tint = cor, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    stringResource(rotulo),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (escolhida) FontWeight.Medium else FontWeight.Normal,
+                    color = cor,
+                )
             }
         }
     }
@@ -714,13 +742,16 @@ private fun AjustesScreen(vm: MainViewModel) {
     // Definições do Android, e não as linhas finas que aqui estavam.
     if (secao == "menu") {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(R.string.ajustes_titulo),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
@@ -732,8 +763,9 @@ private fun AjustesScreen(vm: MainViewModel) {
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
             ) {
                 Column {
                     ENTRADAS_DE_AJUSTE.forEachIndexed { i, e ->
@@ -751,8 +783,9 @@ private fun AjustesScreen(vm: MainViewModel) {
             // Repetir o assistente fica fora do grupo, destacado (como no design).
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
             ) {
                 LinhaDeAjuste(
                     titulo = stringResource(R.string.wizard_repetir),
@@ -764,10 +797,14 @@ private fun AjustesScreen(vm: MainViewModel) {
             // O aviso de perigo, em cartão próprio (o «PERIGO» do design).
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.12f)
+                        .compositeOver(MaterialTheme.colorScheme.surface),
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f)),
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.Warning,
@@ -776,7 +813,7 @@ private fun AjustesScreen(vm: MainViewModel) {
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.size(8.dp))
-                        Etiqueta(stringResource(R.string.perigo), Modifier.weight(1f))
+                        Etiqueta(stringResource(R.string.perigo), Modifier.weight(1f), cor = MaterialTheme.colorScheme.error)
                     }
                     Text(
                         stringResource(R.string.aviso_root),
@@ -799,12 +836,19 @@ private fun AjustesScreen(vm: MainViewModel) {
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { secao = "menu" }) { Text("\u2190 " + stringResource(R.string.ajustes_titulo)) }
+            // O «voltar» como na conversa: seta e título em Space Grotesk.
+            IconButton(onClick = { secao = "menu" }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.ajustes_titulo),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             Text(
                 tituloDaSecao(secao),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 6.dp),
+                modifier = Modifier.padding(start = 4.dp),
             )
         }
         Column(
@@ -1168,8 +1212,8 @@ private fun CartaoVscreen(vm: MainViewModel) {
         // ---- o monitor ----
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1262,7 +1306,7 @@ private fun CartaoVscreen(vm: MainViewModel) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -1294,8 +1338,8 @@ private fun CartaoVscreen(vm: MainViewModel) {
         // ---- porque é que isto é seguro (o cartão do desenho) ----
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1337,8 +1381,8 @@ private fun CartaoVscreen(vm: MainViewModel) {
         // ---- o registo: os comandos, como no desenho ----
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
         ) {
             Column {
                 Row(
@@ -2081,8 +2125,8 @@ private fun KeyScreen(vm: MainViewModel) {
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2113,7 +2157,7 @@ private fun KeyScreen(vm: MainViewModel) {
                         else stringResource(R.string.chave_ausente),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { visible = !visible }) {
@@ -2145,8 +2189,8 @@ private fun KeyScreen(vm: MainViewModel) {
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

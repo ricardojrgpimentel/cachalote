@@ -200,6 +200,8 @@
     <string name="reiniciar_motor">Restart engine</string>
     <string name="remover">Remove</string>
     <string name="remover_chave">Remove key</string>
+    <string name="resumo_titulo">App summary</string>
+    <string name="resumo_pct_contexto">%1$d%% of context</string>
     <string name="resumo_consumo">Consumption and session</string>
     <string name="resumo_diagnostico">Diagnostics</string>
     <string name="resumo_embutido">In embedded mode there is no daemon to diagnose: the engine runs inside the app and the Android sandbox is the limit.</string>

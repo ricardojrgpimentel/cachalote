@@ -211,8 +211,8 @@ fun FilaCard(
     val removerDesc = stringResource(R.string.fila_remover)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -497,8 +497,8 @@ fun VscreenControls(
             }
             Card(
                 modifier = Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
             ) {
                 Row(
                     modifier = Modifier.padding(start = 12.dp, end = 8.dp),
@@ -584,7 +584,7 @@ fun PainelDeAutorizacao(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
                 ) {
                     Text(
                         detalhe,
@@ -967,7 +967,7 @@ fun CartaoModoYolo(
     var confirmar by rememberSaveable { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(
             1.dp,
             if (ligado) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
@@ -1401,7 +1401,7 @@ fun LinhaDeAjuste(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1414,18 +1414,23 @@ fun LinhaDeAjuste(
             Spacer(Modifier.size(16.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(titulo, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                titulo,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (!detalhe.isNullOrBlank()) {
                 Spacer(Modifier.size(2.dp))
-                // Duas linhas e não uma: com `maxLines = 1` o menu de Ajustes cortava 1 a 6 das
-                // linhas de apoio conforme o tamanho do ecrã, sempre a meio de uma palavra
-                // («…e dia…», «…the p…»). Medido no S10+ em 2026-10-15, a 457 dp, a 360 dp e com a
-                // fonte a 1,3×. A 72 dp a linha continua a caber; só cresce quando precisa.
+                // Uma linha, cortada com reticências, como no desenho do Stitch (que se segue à
+                // letra desde 2026-12-18). Antes eram duas: as linhas cresciam e o menu deixava de
+                // ter o ritmo de 72 dp das Definições do Android.
                 Text(
                     detalhe,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1434,7 +1439,7 @@ fun LinhaDeAjuste(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
+            tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
             modifier = Modifier.size(24.dp),
         )
     }
@@ -1445,7 +1450,7 @@ fun LinhaDeAjuste(
 fun DivisoriaDeAjuste(recuo: Dp = 72.dp) {
     HorizontalDivider(
         modifier = Modifier.padding(start = recuo),
-        color = MaterialTheme.colorScheme.outlineVariant,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
     )
 }
 
@@ -1492,20 +1497,13 @@ fun LicensesBody(
     }
 }
 
-/**
- * Texto em markdown, para as mensagens do agente.
- *
- * Só o **agente** passa por aqui: o que o dono escreve mostra-se como ele o escreveu (se escrever
- * `**x**` quer mesmo os asteriscos). Os erros também ficam em texto — são mensagens técnicas, não
- * prosa formatada.
- */
-/** Âmbar de aviso do design (`#f59e0b` no Resumo do Stitch) — o Material 3 não tem este papel. */
-val Aviso = Color(0xFFF59E0B)
-
 // ---------------------------------------------------------------------------------------------
 // Peças do design (Stitch): micro-etiquetas, chips, barras e linhas de tabela. Ficam aqui para o
 // Resumo, os Ajustes e a Chave falarem a mesma língua visual — era o que faltava da auditoria de
 // 2026-10-14 (o tema estava aplicado, os ecrãs não).
+
+/** Âmbar de aviso do design (`#f59e0b` no Resumo do Stitch) — o Material 3 não tem este papel. */
+val Aviso = Color(0xFFF59E0B)
 
 /** Micro-etiqueta em maiúsculas com tracking — o rótulo do design («RESUMO DA APP»). */
 @Composable
@@ -1581,20 +1579,29 @@ fun LinhaVerificacao(texto: String, estado: String, valor: String = "") {
         "aviso" -> Aviso
         else -> MaterialTheme.colorScheme.error
     }
-    val glifo = when (estado) {
-        "ok" -> "\u2713"
-        "aviso" -> "\u26A0"
-        else -> "\u2715"
+    // Compacta, como a lista do desenho: o ícone pequeno, o texto em mono e o valor à direita.
+    val icone = when (estado) {
+        "ok" -> Icons.Filled.CheckCircle
+        "aviso" -> Icons.Filled.Warning
+        else -> Icons.Filled.Cancel
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-        Text(glifo, color = cor, modifier = Modifier.width(22.dp))
-        Text(texto, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icone, contentDescription = estado, tint = cor, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            texto,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
         if (valor.isNotBlank()) {
+            Spacer(Modifier.width(8.dp))
             Text(
                 valor,
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = Mono,
-                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = if (estado == "ok") MaterialTheme.colorScheme.onSurface else cor,
+                maxLines = 1,
             )
         }
     }
@@ -1629,6 +1636,13 @@ internal fun recursoDaFerramenta(nome: String): Int? {
     }
 }
 
+/**
+ * Texto em markdown, para as mensagens do agente.
+ *
+ * Só o **agente** passa por aqui: o que o dono escreve mostra-se como ele o escreveu (se escrever
+ * `**x**` quer mesmo os asteriscos). Os erros também ficam em texto — são mensagens técnicas, não
+ * prosa formatada.
+ */
 @Composable
 fun TextoComMarkdown(texto: String, cor: Color = Color.Unspecified) {
     // A análise do markdown faz-se uma vez por texto, não em cada recomposição: ao rolar uma
@@ -1893,8 +1907,8 @@ fun AvisoMagiskRecusou(onAbrir: (() -> Unit)?, onTentar: () -> Unit, podeTentar:
 fun Bloco(titulo: String, nota: String? = null, conteudo: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
