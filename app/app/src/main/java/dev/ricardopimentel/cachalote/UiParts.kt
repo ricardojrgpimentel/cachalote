@@ -683,27 +683,32 @@ fun CabecalhoDeAtividade(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(
+            1.dp,
+            if (bloco.temActiva) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            else MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onToggle)
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                if (ferramentas.isNotEmpty()) Icons.Filled.Build else Icons.Filled.AutoAwesome,
+                if (ferramentas.isNotEmpty()) Icons.Filled.Terminal else Icons.Filled.AutoAwesome,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.size(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     titulo,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -722,15 +727,16 @@ fun CabecalhoDeAtividade(
             }
             if (ferramentas.isNotEmpty()) {
                 when {
-                    bloco.temActiva -> Chip(
+                    bloco.temActiva -> ChipDeEstado(
                         stringResource(R.string.ferramenta_a_correr),
-                        MaterialTheme.colorScheme.secondary,
+                        MaterialTheme.colorScheme.primaryContainer,
+                        ponto = true,
                     )
-                    bloco.temFalha -> Chip(
+                    bloco.temFalha -> ChipDeEstado(
                         stringResource(R.string.ferramenta_falhada),
                         MaterialTheme.colorScheme.error,
                     )
-                    bloco.todasConcluidas -> Chip(
+                    bloco.todasConcluidas -> ChipDeEstado(
                         stringResource(R.string.ferramenta_concluida),
                         MaterialTheme.colorScheme.primaryContainer,
                     )
@@ -764,38 +770,43 @@ fun CartaoFerramenta(line: ChatLine) {
         }
         EstadoDaFerramenta.A_CORRER -> {
             texto = stringResource(R.string.ferramenta_a_correr)
-            cor = MaterialTheme.colorScheme.secondary
+            cor = MaterialTheme.colorScheme.primaryContainer
         }
     }
     val temDetalhe = line.entrada.isNotBlank() || line.saida.isNotBlank()
     var aberto by rememberSaveable(line.toolId ?: line.text.take(40)) { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(
+            1.dp,
+            if (estado == EstadoDaFerramenta.A_CORRER) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            else MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (temDetalhe) Modifier.clickable { aberto = !aberto } else Modifier)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Filled.Build,
+                    Icons.Filled.Terminal,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.size(8.dp))
                 Text(
                     line.text,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Mono,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
-                Chip(texto, cor)
+                ChipDeEstado(texto, cor, ponto = estado == EstadoDaFerramenta.A_CORRER)
                 if (temDetalhe) {
                     Spacer(Modifier.size(6.dp))
                     Icon(
@@ -807,9 +818,8 @@ fun CartaoFerramenta(line: ChatLine) {
                 }
             }
             if (aberto && temDetalhe) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (line.entrada.isNotBlank()) {
@@ -817,8 +827,8 @@ fun CartaoFerramenta(line: ChatLine) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer),
                         ) {
                             Text(
                                 line.entrada,
@@ -836,8 +846,8 @@ fun CartaoFerramenta(line: ChatLine) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer),
                         ) {
                             Text(
                                 line.saida,
@@ -866,26 +876,33 @@ fun CartaoFerramenta(line: ChatLine) {
 @Composable
 fun BlocoDePensamento(texto: String) {
     var aberto by rememberSaveable(texto.take(40)) { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+    // O bloco de raciocínio do desenho: um acordeão num fundo um pouco mais fundo que a superfície
+    // (`#101923`), com o rótulo em teal mono e o texto em itálico por baixo de um filete.
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(FundoDoRaciocinio)
+            .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+            .clickable { aberto = !aberto }
+            .padding(12.dp),
+    ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { aberto = !aberto }
-                .padding(vertical = 4.dp, horizontal = 4.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 Icons.Filled.AutoAwesome,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(14.dp),
+                tint = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(18.dp),
             )
             Text(
                 stringResource(R.string.pensamento),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.weight(1f),
             )
             Icon(
@@ -898,14 +915,40 @@ fun BlocoDePensamento(texto: String) {
             )
         }
         if (aberto) {
+            HorizontalDivider(
+                modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.4f),
+            )
             Text(
                 texto,
                 style = MaterialTheme.typography.bodySmall,
                 fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** O fundo do bloco de raciocínio no desenho (`#101923`): entre a surface e o container-low. */
+val FundoDoRaciocinio = Color(0xFF101923)
+
+/**
+ * O chip de estado de uma ferramenta, como no desenho: pílula com fundo e contorno da cor a meia
+ * transparência, texto em minúsculas e, quando está a correr, um ponto à frente.
+ */
+@Composable
+fun ChipDeEstado(texto: String, cor: Color, ponto: Boolean = false) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(cor.copy(alpha = if (ponto) 0.15f else 0.1f))
+            .border(1.dp, cor.copy(alpha = if (ponto) 0.4f else 0.3f), CircleShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (ponto) Box(Modifier.size(6.dp).clip(CircleShape).background(cor))
+        Text(texto.lowercase(), style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = cor, maxLines = 1)
     }
 }
 
