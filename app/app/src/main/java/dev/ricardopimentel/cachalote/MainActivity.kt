@@ -57,6 +57,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -242,7 +252,7 @@ fun CachaloteApp() {
                     if (!vm.wizardConcluido) {
                         Assistente(vm) { vm.concluirWizard() }
                     } else {
-                    if (!emConversa) Header(vm, busy = vm.busy)
+                    if (!emConversa) Header(vm, busy = vm.busy, tab = tab)
                     vm.approval?.let { ap -> ApprovalDialog(vm, ap) }
                     vm.configPicker?.let { opt -> ConfigPickerDialog(vm, opt) }
                     if (vm.mostrarLicencas) LicencasSheet(vm)
@@ -296,58 +306,203 @@ fun CachaloteApp() {
 }
 
 @Composable
-private fun Header(vm: MainViewModel, busy: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // A marca do design (cachalote facetado): o mesmo vector de design/logo/marca.svg.
-                Icon(
-                    painter = painterResource(R.drawable.ic_marca),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.width(42.dp).height(24.dp),
-                )
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                // O chip do design («ON-DEVICE»): diz, de relance, como o motor está a correr.
-                Chip(
-                    when (vm.modeKind) {
-                        DaemonController.Mode.DAEMON -> "root"
-                        DaemonController.Mode.SHIZUKU -> "Shizuku"
-                        else -> "on-device"
-                    },
-                )
-                // O modo YOLO tem de estar sempre à vista: quem o liga por distracção vê-o no
-                // cabeçalho e desliga-o em Ajustes → Aprovações.
-                if (vm.yoloMode) Chip("YOLO", cor = MaterialTheme.colorScheme.error)
-            }
-            Text(
-                // Três estados, não dois — a histerese vive em `FalhasDeLigacao.estadoDoMotor`
-                // (com testes): «desligado» só depois de 3 tentativas seguidas. Com dois estados, a
-                // etiqueta piscava «ligado/desligado» a cada solavanco do socket e, durante o ciclo
-                // de reconexão de 2026-11-04, piscava de 1 em 1 segundo.
-                text = when (FalhasDeLigacao.estadoDoMotor(vm.connected, vm.falhasDeLigacao)) {
-                    FalhasDeLigacao.EstadoDoMotor.LIGADO -> stringResource(R.string.cabecalho_motor_ligado)
-                    FalhasDeLigacao.EstadoDoMotor.A_LIGAR -> stringResource(R.string.cabecalho_motor_a_ligar)
-                    FalhasDeLigacao.EstadoDoMotor.DESLIGADO -> stringResource(R.string.cabecalho_motor_desligado)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (FalhasDeLigacao.estadoDoMotor(vm.connected, vm.falhasDeLigacao) ==
-                    FalhasDeLigacao.EstadoDoMotor.DESLIGADO
-                ) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.secondary
-                },
-            )
-            // Consumo de contexto: o motor já o enviava em cada turno e a app deitava fora.
-            // Fica discreto, mas permanente — é a única noção de custo que o utilizador tem.
-            ConsumoDeContexto(vm.uso)
-        }
-        if (busy) CircularProgressIndicator(modifier = Modifier.width(22.dp).height(22.dp), strokeWidth = 2.dp)
+private fun Header(vm: MainViewModel, busy: Boolean, tab: Int) {
+    // O cabeçalho segue o desenho do Stitch à letra (design/ecras/conversa-lista.html e
+    // ajustes-android.html): na lista de conversas o título é a aba («Conversa») com o medidor de
+    // contexto; no Resumo e nos Ajustes é a marca, compacta, com o estado do motor numa pílula. Antes
+    // era o mesmo bloco grande em todas as abas — comia ~15% do ecrã e repetia-se.
+    val estado = FalhasDeLigacao.estadoDoMotor(vm.connected, vm.falhasDeLigacao)
+    val corDoEstado = when (estado) {
+        FalhasDeLigacao.EstadoDoMotor.LIGADO -> MaterialTheme.colorScheme.primaryContainer
+        FalhasDeLigacao.EstadoDoMotor.A_LIGAR -> Aviso
+        FalhasDeLigacao.EstadoDoMotor.DESLIGADO -> MaterialTheme.colorScheme.error
     }
+    val palavraDoEstado = when (estado) {
+        FalhasDeLigacao.EstadoDoMotor.LIGADO -> stringResource(R.string.motor_estado_ligado)
+        FalhasDeLigacao.EstadoDoMotor.A_LIGAR -> stringResource(R.string.motor_estado_a_ligar)
+        FalhasDeLigacao.EstadoDoMotor.DESLIGADO -> stringResource(R.string.motor_estado_desligado)
+    }
+    val modo = when (vm.modeKind) {
+        DaemonController.Mode.DAEMON -> "root"
+        DaemonController.Mode.SHIZUKU -> "Shizuku"
+        else -> null
+    }
+    val linha = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawLine(linha, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            },
+    ) {
+        if (tab == 0) {
+            Column(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // A descrição é o nome da app: o título visível é a aba («Conversa»), e assim o
+                    // leitor de ecrã (e os ensaios e2e, que esperam por «Cachalote») sabem onde estão.
+                    Icon(
+                        Icons.Filled.Memory,
+                        contentDescription = stringResource(R.string.app_name),
+                        tint = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.aba_conversa),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    vm.uso?.takeIf { it.limite > 0 }?.let { uso ->
+                        EtiquetaDeCabecalho(uso.numeros())
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    if (vm.yoloMode) {
+                        ChipDeModo("YOLO", MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    modo?.let { ChipDeModo(it) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Ponto(corDoEstado, 8)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        androidx.compose.ui.text.buildAnnotatedString {
+                            append(stringResource(R.string.motor_no_telefone))
+                            append(" · ")
+                            withStyle(androidx.compose.ui.text.SpanStyle(color = corDoEstado, fontWeight = FontWeight.Medium)) {
+                                append(palavraDoEstado)
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                    )
+                    if (busy) CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp)
+                }
+                // Medidor de contexto do desenho: 2 dp, de ponta a ponta.
+                vm.uso?.takeIf { it.limite > 0 }?.let { uso ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainer),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth((uso.percentagem / 100f).coerceIn(0.01f, 1f))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                        )
+                    }
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // A marca do design (cachalote facetado): o mesmo vector de design/logo/marca.svg.
+                    Icon(
+                        painter = painterResource(R.drawable.ic_marca),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.width(24.dp).height(12.dp),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(R.string.app_name).uppercase(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(8.dp))
+                EtiquetaDeCabecalho("on-device", MaterialTheme.colorScheme.primaryContainer)
+                Spacer(Modifier.weight(1f))
+                // A pílula do estado: «● motor ligado». Enquanto a app trabalha, o ponto dá lugar a
+                // um indicador do mesmo tamanho — fora da pílula empurrava o chip do modo para «R».
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (busy) CircularProgressIndicator(
+                        modifier = Modifier.size(8.dp),
+                        strokeWidth = 1.5.dp,
+                        color = corDoEstado,
+                    ) else Ponto(corDoEstado, 8)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(R.string.motor_curto, palavraDoEstado),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                if (vm.yoloMode) {
+                    Spacer(Modifier.width(6.dp))
+                    ChipDeModo("YOLO", MaterialTheme.colorScheme.error, redondo = true)
+                }
+                modo?.let {
+                    Spacer(Modifier.width(6.dp))
+                    ChipDeModo(it, redondo = true)
+                }
+            }
+        }
+    }
+}
+
+/** O mostrador monospace do cabeçalho («6 290 / 1 000 000 · 1%», «ON-DEVICE»). */
+@Composable
+private fun EtiquetaDeCabecalho(texto: String, cor: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(
+        texto.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        color = cor,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
+/** O chip do modo de execução («ROOT»): teal, a meio-tom, com contorno teal suave. */
+@Composable
+private fun ChipDeModo(texto: String, cor: Color = MaterialTheme.colorScheme.primaryContainer, redondo: Boolean = false) {
+    val forma = if (redondo) CircleShape else RoundedCornerShape(4.dp)
+    Text(
+        texto.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = cor,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(forma)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(1.dp, cor.copy(alpha = 0.4f), forma)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 /**
