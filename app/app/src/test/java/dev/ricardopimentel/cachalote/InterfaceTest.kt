@@ -390,7 +390,8 @@ class InterfaceTest {
         // frase redundante do pensamento.
         compose.onNodeWithText("bash · 3 ferramentas").assertIsDisplayed()
         compose.onNodeWithText("1 pensamento").assertIsDisplayed()
-        compose.onNodeWithText("CONCLUÍDA").assertIsDisplayed()
+        // O chip do estado vai em minúsculas, como no desenho do Stitch («concluída»).
+        compose.onNodeWithText("concluída").assertIsDisplayed()
         compose.onAllNodesWithText("bash").assertCountEquals(0)
         compose.onAllNodesWithText("Ver o que ele pensou").assertCountEquals(0)
 

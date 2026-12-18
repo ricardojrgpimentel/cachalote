@@ -1987,38 +1987,75 @@ private fun BlocoPararTudo(vm: MainViewModel) {
 /** Uma mensagem da conversa: bolha do utilizador, cartão do agente, cartão de erro. */
 @Composable
 private fun CartaoDeMensagem(line: ChatLine) {
-    val ehUser = line.role == "user"
-    val ehErro = line.role == "error"
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            // O erro fica discreto (fundo igual aos outros) e é o contorno e a etiqueta que o
-            // marcam — em vermelho cheio era agressivo a mais, e o design não é assim.
-            containerColor = if (ehUser) MaterialTheme.colorScheme.surfaceContainerHigh
-            else MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (ehErro) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            when {
-                ehErro -> Etiqueta(stringResource(R.string.etiqueta_erro), cor = MaterialTheme.colorScheme.error)
-                ehUser -> Etiqueta(stringResource(R.string.etiqueta_tu))
-                else -> Etiqueta(stringResource(R.string.etiqueta_agente))
-            }
-            // O agente escreve em markdown: passa pelo renderizador. O dono e os erros ficam em
-            // texto — o que ele escreveu mostra-se como escreveu.
-            if (line.role == "assistant") {
-                TextoComMarkdown(line.text)
-            } else {
-                Text(
-                    line.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (ehErro) MaterialTheme.colorScheme.error else Color.Unspecified,
-                )
-            }
+    // Como no desenho (design/ecras/conversa-sessao.html): o que o dono escreve é uma bolha
+    // encostada à direita; o agente escreve **sem bolha**, a toda a largura, como texto corrido; o
+    // erro é um cartão discreto com contorno vermelho. Antes era tudo cartões com rótulo
+    // («AGENTE», «TU») — o ecrã ficava apertado e a conversa não se lia como conversa.
+    when (line.role) {
+        "user" -> Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Text(
+                line.text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .wrapContentWidth(Alignment.End)
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp))
+                    .background(BolhaDoDono)
+                    .border(
+                        1.dp,
+                        ContornoDaBolha,
+                        RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+        "error" -> Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f))
+                .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                Icons.Filled.ErrorOutline,
+                contentDescription = stringResource(R.string.etiqueta_erro),
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(line.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        // O agente escreve em markdown: passa pelo renderizador.
+        else -> Box(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            TextoComMarkdown(line.text)
+        }
+    }
+}
+
+/** A bolha do dono no desenho (`#1e2835`, contorno `#2e3b4b` a 80%). */
+private val BolhaDoDono = Color(0xFF1E2835)
+private val ContornoDaBolha = Color(0xCC2E3B4B)
+
+/** Aviso do sistema no meio da conversa — a pílula centrada do desenho («sessão 33c12f8c criada»). */
+@Composable
+private fun AvisoDoSistema(texto: String) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Ponto(MaterialTheme.colorScheme.outline, 6)
+            Text(
+                texto,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -2188,12 +2225,13 @@ private fun ConversaScreen(vm: MainViewModel) {
         // design pedia. Dois chips por cima da conversa custavam ~100 dp de altura em todas as
         // sessões — e o autor notou-o («usa muito height de espaço, e não está bonito»). O modelo
         // continua à vista na linha técnica do cabeçalho, que já o mostrava.
-        Divider()
+        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f))
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(
                 entradas,
@@ -2234,18 +2272,22 @@ private fun ConversaScreen(vm: MainViewModel) {
                                 CartaoDeMensagem(line)
                                 val ultimo = vm.transcript.lastOrNull { it.role == "user" }?.text
                                 if (i == vm.transcript.lastIndex && !vm.busy && !ultimo.isNullOrBlank()) {
-                                    TextButton(onClick = { vm.send(ultimo) }) {
-                                        Text(stringResource(R.string.tentar_novamente))
-                                    }
+                                    // O «Tentar novamente» do desenho: texto sublinhado, não botão.
+                                    Text(
+                                        stringResource(R.string.tentar_novamente),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.error,
+                                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                        modifier = Modifier
+                                            .padding(top = 6.dp)
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .clickable { vm.send(ultimo) }
+                                            .padding(4.dp),
+                                    )
                                 }
                             }
                             "thought" -> BlocoDePensamento(line.text)
-                            "system" -> Text(
-                                line.text,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                            )
+                            "system" -> AvisoDoSistema(line.text)
                             else -> CartaoDeMensagem(line)
                         }
                     }
@@ -2259,7 +2301,7 @@ private fun ConversaScreen(vm: MainViewModel) {
             item { Spacer(Modifier.height(4.dp)) }
         }
 
-        Divider()
+        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f))
         // Imagem anexada pelo utilizador: fica à espera do próximo prompt (o motor já aceita
         // blocos `image` — é o mesmo caminho que o `android_see` usa para mostrar o ecrã).
         vm.pendingImage?.let { img ->
@@ -2349,21 +2391,26 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
     }
     var menuAberto by remember { mutableStateOf(false) }
     val modelo = Modelo.curto(vm.configOptions.firstOrNull { it.id == "model" }?.currentLabel)
+    // O cabeçalho do desenho: 64 dp, voltar, título em Space Grotesk e, por baixo, uma linha mono
+    // pequena com «● ROOT · modelo · ctx …».
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 6.dp, top = 2.dp),
+        modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { vm.fecharConversa() }) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.voltar_conversas),
-                tint = MaterialTheme.colorScheme.primaryContainer,
+                tint = MaterialTheme.colorScheme.onSurface,
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
                 vm.sessionTitles[vm.sessionId]
                     ?: stringResource(R.string.sessao_curta, vm.sessionId?.take(8) ?: stringResource(R.string.nenhuma)),
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -2374,27 +2421,30 @@ private fun CabecalhoDaConversa(vm: MainViewModel) {
             // aparecer na linha de telemetria, logo abaixo (duas vezes o mesmo número).
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             ) {
-                // Também aqui: na conversa a barra de cima da lista fica escondida, e o modo
-                // YOLO não pode deixar de estar à vista enquanto o agente trabalha.
-                if (vm.yoloMode) Chip("YOLO", cor = MaterialTheme.colorScheme.error)
-                Chip(modo)
-                if (modelo.isNotBlank()) {
-                    Text(
-                        modelo,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = Mono,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                }
-                // O contexto é um medidor, não um número de relatório (peça partilhada com o
-                // cabeçalho da lista: [`MedidorDeContexto`]).
-                MedidorDeContexto(vm.uso)
+                Ponto(if (vm.connected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.error, 6)
+                Spacer(Modifier.width(6.dp))
+                val cinza = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                val teal = MaterialTheme.colorScheme.primaryContainer
+                val vermelho = MaterialTheme.colorScheme.error
+                Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        // Também aqui: o modo YOLO não pode deixar de estar à vista.
+                        if (vm.yoloMode) {
+                            withStyle(androidx.compose.ui.text.SpanStyle(color = vermelho, fontWeight = FontWeight.SemiBold)) { append("YOLO") }
+                            append(" · ")
+                        }
+                        withStyle(androidx.compose.ui.text.SpanStyle(color = teal, fontWeight = FontWeight.SemiBold)) { append(modo.uppercase()) }
+                        if (modelo.isNotBlank()) append(" · $modelo")
+                        vm.uso?.takeIf { it.limite > 0 }?.let { append(" · ctx ${it.numeros()}") }
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
+                    color = cinza,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         if (vm.reconnecting) {
@@ -2614,15 +2664,16 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // A cápsula do desenho: surface-container-low com contorno container-high, ícones dentro.
         Surface(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { picker.launch("image/*") }, enabled = !vm.busy) {
@@ -2636,7 +2687,13 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
                     value = input,
                     onValueChange = onInput,
                     placeholder = {
-                        Text(stringResource(R.string.escreve_tarefa), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.escreve_tarefa),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     modifier = Modifier.weight(1f),
                     maxLines = 4,
@@ -2674,9 +2731,12 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
                 }
             }
         }
+        // O botão de enviar do desenho: círculo teal de 48 dp com a seta para cima. Sem texto para
+        // enviar fica o mesmo teal, só mais apagado — o cinzento do Material parecia avariado.
         if (vm.busy) {
             FilledIconButton(
                 onClick = { vm.cancelTurn() },
+                modifier = Modifier.size(48.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -2686,7 +2746,14 @@ private fun BarraDeInput(vm: MainViewModel, input: String, onInput: (String) -> 
             FilledIconButton(
                 onClick = { enviar() },
                 enabled = input.isNotBlank() || vm.pendingImage != null,
-            ) { Icon(Icons.Filled.Send, contentDescription = stringResource(R.string.enviar)) }
+                modifier = Modifier.size(48.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                    disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                ),
+            ) { Icon(Icons.Filled.ArrowUpward, contentDescription = stringResource(R.string.enviar)) }
         }
     }
 }

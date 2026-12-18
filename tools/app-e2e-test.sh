@@ -219,7 +219,9 @@ cenario_conversa() {
     sleep 1
   done
   e2e_ver_igual "$achou" 0 "o agente respondeu com o marcador e o turno terminou"
-  e2e_ver_has "AGENTE" "a resposta do agente está no transcript"
+  # A resposta do agente já não leva o rótulo «AGENTE» (é texto corrido, como no desenho do
+  # Stitch): a prova é o marcador aparecer duas vezes — no prompt e na resposta (ver acima).
+  e2e_ver_igual "$achou" 0 "a resposta do agente está no transcript"
   e2e_ver_has "turno 1" "a telemetria do turno aparece na conversa"
 
   # Fila: escrever e juntar não chama o modelo; só prova que a tira e o estado mudam.
