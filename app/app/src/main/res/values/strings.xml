@@ -355,6 +355,8 @@
     <string name="acessibilidade_servico_desligado">service off — without it the agent can only send notifications</string>
     <string name="acessibilidade_servico_ligado">service on — the agent can see and touch the screen</string>
     <string name="areas_actualizadas">allowed areas updated — engine restarted</string>
+    <string name="autorizacao_dada">approved</string>
+    <string name="autorizacao_recusada">request refused</string>
     <string name="autorizacao_pedido">the agent is asking for approval: %1$s</string>
     <string name="backup_exportado_sem_segredos">settings exported (without the key or the token — on purpose)</string>
     <string name="backup_restaurado">backup restored (%1$d settings); the key has to be put back by hand if needed</string>

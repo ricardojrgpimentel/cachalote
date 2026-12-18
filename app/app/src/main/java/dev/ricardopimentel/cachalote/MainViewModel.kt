@@ -1,6 +1,7 @@
 package dev.ricardopimentel.cachalote
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -94,6 +95,27 @@ class PendingImage(val bytes: ByteArray, val mime: String, val name: String) {
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
+
+    /**
+     * As strings que a app escreve no transcript, na língua **da app**.
+     *
+     * O contexto da `Application` fica na língua do sistema mesmo quando se escolhe outra só para
+     * esta app (Definições → Apps → Idioma, Android 13+): com o telefone em português e a app em
+     * inglês, a interface saía em inglês e os avisos do transcript («sessão … criada», «o agente
+     * pede autorização…») em português. Visto no S10+ em 2026-12-18.
+     */
+    private fun textos(): Context {
+        val app = getApplication<Application>()
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val locais = app.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales
+            if (locais != null && !locais.isEmpty) {
+                val config = android.content.res.Configuration(app.resources.configuration)
+                config.setLocales(locais)
+                return app.createConfigurationContext(config)
+            }
+        }
+        return app
+    }
 
     private val controller = DaemonController(app)
 
@@ -221,7 +243,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pararFila() {
         filaACorrer = false
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.fila_parada)))
+        transcript.add(ChatLine("system", textos().getString(R.string.fila_parada)))
     }
 
     /**
@@ -233,7 +255,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (filaACorrer) return
         filaACorrer = true
         viewModelScope.launch {
-            transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.fila_corrida)))
+            transcript.add(ChatLine("system", textos().getString(R.string.fila_corrida)))
             while (filaACorrer) {
                 val tarefa = fila.proxima() ?: break
                 try {
@@ -241,13 +263,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     fila.concluir(tarefa.id)
                 } catch (t: Throwable) {
                     fila.concluir(tarefa.id, falhou = true)
-                    transcript.add(ChatLine("error", getApplication<Application>().getString(R.string.fila_tarefa_falhou, t.message ?: "?")))
+                    transcript.add(ChatLine("error", textos().getString(R.string.fila_tarefa_falhou, t.message ?: "?")))
                 }
                 tarefas = fila.todas
             }
             filaACorrer = false
             tarefas = fila.todas
-            if (fila.vazia) transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.fila_concluida)))
+            if (fila.vazia) transcript.add(ChatLine("system", textos().getString(R.string.fila_concluida)))
         }
     }
 
@@ -365,8 +387,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         // Os rótulos de estado que antes eram literais no `mutableStateOf` (agora traduzíveis).
-        daemonInfo = getApplication<Application>().getString(R.string.sem_dados)
-        embedTest = getApplication<Application>().getString(R.string.nao_testado)
+        daemonInfo = textos().getString(R.string.sem_dados)
+        embedTest = textos().getString(R.string.nao_testado)
         // 1) Repor a conversa anterior (a app pode ter sido morta pelo sistema).
         var snapModel: String? = null
         var snapEffort: String? = null
@@ -464,7 +486,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 // S10+ em 2026-10-15, e só se saía trocando de motor. Larga-se a
                                 // sessão; a próxima mensagem abre uma nova.
                                 sessaoJaNaoExiste(t) -> {
-                                    transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_perdida)))
+                                    transcript.add(ChatLine("system", textos().getString(R.string.sessao_perdida)))
                                     sessionId = null
                                     saveState()
                                 }
@@ -487,9 +509,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val causa = tentativa.exceptionOrNull()?.message.orEmpty()
                     if (falhasDeLigacao == 3 || (causa.isNotBlank() && causa != erroDeLigacao)) {
                         erroDeLigacao = causa
-                        error = getApplication<Application>().getString(
+                        error = textos().getString(
                             R.string.erro_motor_sem_ligacao,
-                            getApplication<Application>().getString(
+                            textos().getString(
                                 when (modeKind) {
                                     DaemonController.Mode.EMBEDDED -> R.string.motor_embutido_nome
                                     DaemonController.Mode.SHIZUKU -> R.string.motor_shizuku_nome
@@ -515,7 +537,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 controller.ensureConnected()
                 controller.ensureAcp()
             }.onSuccess {
-                tokenState = getApplication<Application>().getString(R.string.token_obtido_guardado)
+                tokenState = textos().getString(R.string.token_obtido_guardado)
                 tokenOk = true
                 agentInfo = "deepseek-harness-acp"
                 // Se temos uma sessão guardada, tentar retomá-la para recuperar as opções
@@ -528,7 +550,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         .onFailure { restoreChips(snapModel, snapEffort) }
                 }
             }.onFailure {
-                tokenState = getApplication<Application>().getString(R.string.token_em_falta)
+                tokenState = textos().getString(R.string.token_em_falta)
                 tokenOk = false
             }
             runCatching { refreshStatus() }
@@ -601,7 +623,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             transcript.add(
                 ChatLine(
                     "system",
-                    getApplication<Application>().getString(
+                    textos().getString(
                         R.string.conversas_por_modo,
                         controller.workspace,
                     ),
@@ -610,22 +632,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         when (kind) {
             DaemonController.Mode.SHIZUKU -> {
-                if (!controller.shizukuAvailable()) error(getApplication<Application>().getString(R.string.shizuku_nao_corre))
+                if (!controller.shizukuAvailable()) error(textos().getString(R.string.shizuku_nao_corre))
                 if (!controller.shizukuHasPermission()) {
                     // O aviso com o botão de autorizar é a UI que o desenha (passo 3 do assistente
                     // e secção Motor) — aqui só se marca que falta.
                     precisoPermissaoShizuku = true
-                    shizukuState = getApplication<Application>().getString(R.string.shizuku_sem_permissao)
+                    shizukuState = textos().getString(R.string.shizuku_sem_permissao)
                     return@run
                 }
                 precisoPermissaoShizuku = false
-                shizukuState = getApplication<Application>().getString(R.string.shizuku_a_arrancar)
+                shizukuState = textos().getString(R.string.shizuku_a_arrancar)
                 controller.startDaemon()
-                shizukuState = getApplication<Application>().getString(R.string.shizuku_activo, controller.ensureToken().take(6))
+                shizukuState = textos().getString(R.string.shizuku_activo, controller.ensureToken().take(6))
             }
-            DaemonController.Mode.DAEMON -> { tokenState = getApplication<Application>().getString(R.string.token_por_obter); tokenOk = false }
+            DaemonController.Mode.DAEMON -> { tokenState = textos().getString(R.string.token_por_obter); tokenOk = false }
             DaemonController.Mode.EMBEDDED -> {
-                tokenState = getApplication<Application>().getString(R.string.token_nd_embutido)
+                tokenState = textos().getString(R.string.token_nd_embutido)
                 tokenOk = true
                 if (!controller.embeddedPrepared()) provisionKernel()
             }
@@ -649,7 +671,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun provisionKernel() {
         val origem = controller.embeddedKernelSource()
         if (origem == null) {
-            embeddedInfo = getApplication<Application>().getString(R.string.sem_kernel)
+            embeddedInfo = textos().getString(R.string.sem_kernel)
             return
         }
         if (kernelPreparando) return
@@ -658,9 +680,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         try {
             val app = getApplication<Application>()
             embeddedInfo = if (origem.startsWith("download")) {
-                app.getString(R.string.kernel_a_descarregar)
+                textos().getString(R.string.kernel_a_descarregar)
             } else {
-                app.getString(R.string.kernel_a_preparar, origem)
+                textos().getString(R.string.kernel_a_preparar, origem)
             }
             val n = controller.prepareEmbedded { read, total ->
                 val mb = { v: Long -> "%.0f".format(v / 1048576.0) }
@@ -668,12 +690,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // bytes, e uma barra que chega a 100% e fica lá parada é pior do que uma honesta.
                 if (total > 0) kernelFracao = (read.toFloat() / total.toFloat()).coerceIn(0f, 0.95f)
                 embeddedInfo = if (total > 0) {
-                    app.getString(R.string.kernel_a_descarregar_progresso, mb(read), mb(total))
+                    textos().getString(R.string.kernel_a_descarregar_progresso, mb(read), mb(total))
                 } else {
-                    app.getString(R.string.kernel_a_descarregar_lido, mb(read))
+                    textos().getString(R.string.kernel_a_descarregar_lido, mb(read))
                 }
             }
-            embeddedInfo = if (n > 0) app.getString(R.string.kernel_pronto, n) else app.getString(R.string.kernel_ja_pronto)
+            embeddedInfo = if (n > 0) textos().getString(R.string.kernel_pronto, n) else textos().getString(R.string.kernel_ja_pronto)
             kernelFracao = 1f
         } finally {
             // A barra e o bloqueio do «Continuar» têm de sair **sempre**, mesmo a falhar: senão o
@@ -693,7 +715,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Botão "Descarregar kernel" (modo embutido sem kernel). */
     fun downloadKernel() = run("kernel") {
-        if (controller.embeddedPrepared()) { embeddedInfo = getApplication<Application>().getString(R.string.kernel_ja_pronto); return@run }
+        if (controller.embeddedPrepared()) { embeddedInfo = textos().getString(R.string.kernel_ja_pronto); return@run }
         provisionKernel()
         controller.ensureConnected()
         agentInfo = controller.ensureAcp().optJSONObject("agentInfo")?.toString() ?: ""
@@ -731,7 +753,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         transcript.add(
             ChatLine(
                 "system",
-                getApplication<Application>().getString(
+                textos().getString(
                     R.string.vscreen_iniciado,
                     vscreenDisplayId, vscreenLargura, vscreenAltura, vscreenDensidade,
                 ),
@@ -745,7 +767,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // move as apps para o ecrã do dono ao libertar o display. Diz-se, em vez de o deixar
         // aparecer de surpresa.
         if (res.optBoolean("tinhaTasks") && res.optInt("tasksFechadas") == 0) {
-            transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.vscreen_nao_fechou)))
+            transcript.add(ChatLine("system", textos().getString(R.string.vscreen_nao_fechou)))
         }
         vscreenRunning = false
         vscreenBitmap = null
@@ -798,21 +820,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val texto = Backup.exportar(getApplication(), Prefs(getApplication())).toString(2)
         getApplication<Application>().contentResolver.openOutputStream(uri)?.use { saida ->
             saida.write(texto.toByteArray())
-        } ?: error(getApplication<Application>().getString(R.string.nao_consegui_abrir_destino))
+        } ?: error(textos().getString(R.string.nao_consegui_abrir_destino))
         backupAviso = "definições exportadas"
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.backup_exportado_sem_segredos)))
+        transcript.add(ChatLine("system", textos().getString(R.string.backup_exportado_sem_segredos)))
     }
 
     /** Restaura um backup. A chave e o token **não** vêm no ficheiro, por decisão do projecto. */
     fun importarDefinicoes(uri: android.net.Uri) = run("importar definições") {
         val texto = getApplication<Application>().contentResolver.openInputStream(uri)
-            ?.bufferedReader()?.use { it.readText() } ?: error(getApplication<Application>().getString(R.string.nao_consegui_ler_ficheiro))
+            ?.bufferedReader()?.use { it.readText() } ?: error(textos().getString(R.string.nao_consegui_ler_ficheiro))
         val n = Backup.importar(getApplication(), Prefs(getApplication()), texto)
         refreshCapabilities()
         mcpJsonText = controller.mcpServersJson
         kernelUrlText = controller.kernelUrl
         backupAviso = "$n definições restauradas"
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.backup_restaurado, n)))
+        transcript.add(ChatLine("system", textos().getString(R.string.backup_restaurado, n)))
     }
 
     /** Lê as licenças de terceiros (textos integrais) do asset. */
@@ -834,21 +856,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             error("JSON inválido: ${it.message?.take(80)}")
         }
         controller.mcpServersJson = arr.toString()
-        mcpSaved = getApplication<Application>().resources.getQuantityString(R.plurals.mcp_gravados_n, arr.length(), arr.length())
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.mcp_gravados, arr.length())))
+        mcpSaved = textos().resources.getQuantityString(R.plurals.mcp_gravados_n, arr.length(), arr.length())
+        transcript.add(ChatLine("system", textos().getString(R.string.mcp_gravados, arr.length())))
     }
 
     fun saveKernelUrl() = run("url do kernel") {
         controller.kernelUrl = kernelUrlText.trim()
         transcript.add(ChatLine(
             "system",
-            getApplication<Application>().getString(R.string.kernel_url_gravado, kernelUrlText.trim().ifBlank { getApplication<Application>().getString(R.string.kernel_url_vazio) }),
+            textos().getString(R.string.kernel_url_gravado, kernelUrlText.trim().ifBlank { textos().getString(R.string.kernel_url_vazio) }),
         ))
     }
 
     /** Arranca (ou liga-se ao) daemon do modo Shizuku. */
     private suspend fun startShizukuLocked() {
-        shizukuState = getApplication<Application>().getString(R.string.shizuku_a_arrancar)
+        shizukuState = textos().getString(R.string.shizuku_a_arrancar)
         controller.startDaemon()
         val token = controller.ensureToken()
         shizukuState = "daemon activo via Shizuku (" + token.take(6) + "…)"
@@ -874,7 +896,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Actualizado pelo listener do MainActivity quando o utilizador responde ao diálogo. */
     fun onShizukuPermissionResult(granted: Boolean) {
         val app = getApplication<Application>()
-        shizukuState = if (granted) app.getString(R.string.shizuku_autorizado) else app.getString(R.string.shizuku_recusado)
+        shizukuState = if (granted) textos().getString(R.string.shizuku_autorizado) else textos().getString(R.string.shizuku_recusado)
         // O estado relê-se **antes** de tentar arrancar o motor: com a permissão dada, o aviso tem
         // de desaparecer logo. Se o arranque falhar a seguir (o daemon ainda não está instalado),
         // isso é outro assunto — e antes prendia o aviso no ecrã, porque o `run` rebentava primeiro
@@ -927,7 +949,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (modeKind == DaemonController.Mode.SHIZUKU) {
             val tem = controller.shizukuHasPermission()
             precisoPermissaoShizuku = !tem
-            if (!tem) shizukuState = getApplication<Application>().getString(
+            if (!tem) shizukuState = textos().getString(
                 if (controller.shizukuAvailable()) R.string.shizuku_sem_permissao
                 else R.string.shizuku_parado,
             )
@@ -947,20 +969,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // telefone na mão e não sabe o que é um daemon — e é o primeiro erro que aparece a
             // quem escolhe root ou Shizuku numa instalação nova (visto pelo autor em 2026-10-16).
             val app = getApplication<Application>()
-            error = if (embeddedMode) app.getString(R.string.erro_kernel_por_extrair)
-            else if (modeKind == DaemonController.Mode.SHIZUKU) app.getString(R.string.erro_motor_por_instalar_shizuku)
-            else app.getString(R.string.erro_motor_por_instalar_root)
+            error = if (embeddedMode) textos().getString(R.string.erro_kernel_por_extrair)
+            else if (modeKind == DaemonController.Mode.SHIZUKU) textos().getString(R.string.erro_motor_por_instalar_shizuku)
+            else textos().getString(R.string.erro_motor_por_instalar_root)
             return@run
         }
         if (embeddedMode) embeddedInfo = if (controller.embeddedEngineRunning()) "motor embutido a correr" else "motor embutido parado"
         runCatching { controller.status().toString(2) }
             .onSuccess { daemonInfo = it }
-            .onFailure { daemonInfo = getApplication<Application>().getString(R.string.daemon_sem_resposta, it.message ?: "?") }
+            .onFailure { daemonInfo = textos().getString(R.string.daemon_sem_resposta, it.message ?: "?") }
     }
 
     fun obtainToken(rotate: Boolean = false) = run("token") {
         val t = controller.ensureToken(rotate)
-        tokenState = getApplication<Application>().getString(R.string.token_obtido_n, t.length).let { if (rotate) getApplication<Application>().getString(R.string.token_rodado, it) else it }
+        tokenState = textos().getString(R.string.token_obtido_n, t.length).let { if (rotate) textos().getString(R.string.token_rodado, it) else it }
         tokenOk = true
         controller.connect()
         agentInfo = controller.ensureAcp().optJSONObject("agentInfo")?.toString() ?: ""
@@ -985,13 +1007,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // No modo Shizuku é ele que escreve no destino — sem autorização não há instalação.
         if (destino == MotorSelfInstall.Destino.SHIZUKU && !controller.shizukuHasPermission()) {
             precisoPermissaoShizuku = true
-            shizukuState = app.getString(R.string.shizuku_sem_permissao)
+            shizukuState = textos().getString(R.string.shizuku_sem_permissao)
             runCatching { activity?.let { vmScopePedirShizuku(it) } }
-            error = app.getString(R.string.instalar_precisa_shizuku)
+            error = textos().getString(R.string.instalar_precisa_shizuku)
             return@run
         }
         instalacaoFracao = 0f
-        instalacaoPasso = app.getString(R.string.instalar_a_comecar)
+        instalacaoPasso = textos().getString(R.string.instalar_a_comecar)
         try {
             MotorSelfInstall.instalar(app, destino) { p ->
                 instalacaoPasso = p.passo
@@ -999,23 +1021,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             // No modo root instala-se também o arranque no boot (é o que o Magisk corre).
             if (destino == MotorSelfInstall.Destino.ROOT) {
-                instalacaoPasso = app.getString(R.string.instalar_a_arranque)
+                instalacaoPasso = textos().getString(R.string.instalar_a_arranque)
                 runCatching { MotorSelfInstall.instalarArranque(app, MotorSelfInstall.baseDe(destino)) }
             }
-            instalacaoPasso = app.getString(R.string.instalar_a_arrancar)
+            instalacaoPasso = textos().getString(R.string.instalar_a_arrancar)
             controller.startDaemon()
             // O token do canal e a ligação: sem isto o passo 3 ficava com dois ✗ e o utilizador
             // tinha de carregar em dois botões que já não faziam falta nenhuma. Tem de ser aqui o
             // mesmo que o `obtainToken` faz — inclusive **pôr as bandeiras da UI** (`tokenOk`),
             // que era o que faltava: o token era lido mas o ecrã continuava a dizer ✗.
             val t = controller.ensureToken(ignorarCache = true)
-            tokenState = app.getString(R.string.token_obtido_n, t.length)
+            tokenState = textos().getString(R.string.token_obtido_n, t.length)
             tokenOk = true
             controller.connect()
             agentInfo = controller.ensureAcp().optJSONObject("agentInfo")?.toString() ?: ""
             refreshStatus(consultarSistema = true)
             runCatching { refreshKeyStatus() }
-            transcript.add(ChatLine("system", app.getString(R.string.instalar_feito)))
+            transcript.add(ChatLine("system", textos().getString(R.string.instalar_feito)))
         } finally {
             instalacaoFracao = null
             instalacaoPasso = ""
@@ -1043,7 +1065,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         transcript.add(
             ChatLine(
                 "system",
-                getApplication<Application>().getString(
+                textos().getString(
                     if (ok) (if (ligar) R.string.arranque_boot_ligado else R.string.arranque_boot_desligado)
                     else R.string.arranque_boot_falhou,
                 ),
@@ -1070,12 +1092,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         transcript.add(
             ChatLine(
                 "system",
-                if (r.tudoParado) app.getString(R.string.parar_tudo_feito_texto)
-                else app.getString(R.string.parar_tudo_parcial, r.falhas.joinToString(", ")),
+                if (r.tudoParado) textos().getString(R.string.parar_tudo_feito_texto)
+                else textos().getString(R.string.parar_tudo_parcial, r.falhas.joinToString(", ")),
             ),
         )
         if (!bootOk && modeKind == DaemonController.Mode.DAEMON) {
-            transcript.add(ChatLine("system", app.getString(R.string.arranque_boot_falhou)))
+            transcript.add(ChatLine("system", textos().getString(R.string.arranque_boot_falhou)))
         }
         refreshStatus()
     }
@@ -1129,7 +1151,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         applyConfigOptions(res)
         transcript.clear()
         turnos = emptyList()
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_criada, sessionId?.take(8) ?: "?")))
+        transcript.add(ChatLine("system", textos().getString(R.string.sessao_criada, sessionId?.take(8) ?: "?")))
         anotarAvisoMcp()
         loaded = true
         conversaAberta = true
@@ -1225,8 +1247,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val resposta = transcript.lastOrNull { it.role == "assistant" }?.text.orEmpty()
             Notificacoes.fimDeTurno(
                 getApplication(),
-                getApplication<Application>().getString(R.string.notif_turno_titulo),
-                resposta.ifBlank { getApplication<Application>().getString(R.string.notif_sem_texto) },
+                textos().getString(R.string.notif_turno_titulo),
+                resposta.ifBlank { textos().getString(R.string.notif_sem_texto) },
             )
         } catch (t: Throwable) {
             val msg = t.message ?: t::class.java.simpleName
@@ -1235,7 +1257,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // turnos falhavam com «unknown session» — o utilizador não tem de saber o que é um
             // sessionId para voltar a trabalhar: abre-se sessão nova e repete-se o turno uma vez.
             if (msg.contains("unknown session", ignoreCase = true)) {
-                transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_anterior_perdida)))
+                transcript.add(ChatLine("system", textos().getString(R.string.sessao_anterior_perdida)))
                 val res = controller.newSession()
                 val novo = res.optString("sessionId").takeIf { it.isNotBlank() }
                 if (novo != null) {
@@ -1249,20 +1271,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         val resposta = transcript.lastOrNull { it.role == "assistant" }?.text.orEmpty()
                         Notificacoes.fimDeTurno(
                             getApplication(),
-                            getApplication<Application>().getString(R.string.notif_turno_titulo),
-                            resposta.ifBlank { getApplication<Application>().getString(R.string.notif_sem_texto) },
+                            textos().getString(R.string.notif_turno_titulo),
+                            resposta.ifBlank { textos().getString(R.string.notif_sem_texto) },
                         )
                     } catch (t2: Throwable) {
-                        transcript.add(ChatLine("error", getApplication<Application>().getString(R.string.turno_falhou_nova_sessao, explicaErroDoMotor(t2.message ?: t2::class.java.simpleName))))
+                        transcript.add(ChatLine("error", textos().getString(R.string.turno_falhou_nova_sessao, explicaErroDoMotor(t2.message ?: t2::class.java.simpleName))))
                     }
                     return
                 }
             }
-            transcript.add(ChatLine("error", getApplication<Application>().getString(R.string.turno_falhou, explicaErroDoMotor(msg))))
+            transcript.add(ChatLine("error", textos().getString(R.string.turno_falhou, explicaErroDoMotor(msg))))
             Notificacoes.fimDeTurno(
                 getApplication(),
-                getApplication<Application>().getString(R.string.notif_turno_titulo),
-                getApplication<Application>().getString(R.string.notif_turno_falhou, msg),
+                textos().getString(R.string.notif_turno_titulo),
+                textos().getString(R.string.notif_turno_falhou, msg),
             )
         }
     }
@@ -1342,8 +1364,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * é melhor mostrar o que o motor mandou do que inventar.
      */
     private fun nomeDaOpcao(id: String, nomeDoMotor: String): String = when (id) {
-        "model" -> getApplication<Application>().getString(R.string.config_modelo)
-        "reasoning_effort" -> getApplication<Application>().getString(R.string.config_esforco)
+        "model" -> textos().getString(R.string.config_modelo)
+        "reasoning_effort" -> textos().getString(R.string.config_esforco)
         else -> nomeDoMotor
     }
 
@@ -1470,7 +1492,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         res?.let { applyConfigOptions(it) }
         if (!jaEraEsta) {
             transcript.clear()
-            transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_retomada, id.take(8))))
+            transcript.add(ChatLine("system", textos().getString(R.string.sessao_retomada, id.take(8))))
             carregarHistorico(id)
         } else {
             // Já era esta: o transcript em memória serve, mas a telemetria pode faltar (app
@@ -1500,7 +1522,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             transcript.add(
                 ChatLine(
                     "system",
-                    getApplication<Application>().getString(R.string.historico_truncado, lido.total),
+                    textos().getString(R.string.historico_truncado, lido.total),
                 ),
             )
         }
@@ -1547,9 +1569,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // que acabámos de fechar — verificado em teste.
             controller.forgetLastSession()
             transcript.clear()
-            transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_fechada_nova, id.take(8))))
+            transcript.add(ChatLine("system", textos().getString(R.string.sessao_fechada_nova, id.take(8))))
         } else {
-            transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_fechada, id.take(8))))
+            transcript.add(ChatLine("system", textos().getString(R.string.sessao_fechada, id.take(8))))
         }
         saveState()
         refreshSessions()
@@ -1571,7 +1593,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // A lista deixa de a ter: some já, sem esperar por uma ida ao disco.
         sessions = sessions.filterNot { it.id == id }
         sessionTitles = sessionTitles - id
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.sessao_apagada, id.take(8))))
+        transcript.add(ChatLine("system", textos().getString(R.string.sessao_apagada, id.take(8))))
         saveState()
         refreshSessions()
     }
@@ -1635,7 +1657,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val res = controller.setConfigOption(sid, configId, value)
         applyConfigOptions(res)
         configPicker = null
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.opcao_definida, configId, value.take(60))))
+        transcript.add(ChatLine("system", textos().getString(R.string.opcao_definida, configId, value.take(60))))
         saveState()
     }
 
@@ -1665,7 +1687,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val dir = File(getApplication<Application>().applicationInfo.nativeLibraryDir)
         val node = File(dir, "libnode.so")
         if (!node.isFile) {
-            embedTest = getApplication<Application>().getString(R.string.embed_libnode_ausente)
+            embedTest = textos().getString(R.string.embed_libnode_ausente)
             return@run
         }
         embedTest = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -1702,7 +1724,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val res = controller.saveAllowedRoots(allowedRootsText.trim())
         allowedRootsSaved = "gravado (" + res.optString("mode") + "): " +
             allowedRootsText.trim().lines().filter { it.isNotBlank() }.joinToString(", ")
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.areas_actualizadas)))
+        transcript.add(ChatLine("system", textos().getString(R.string.areas_actualizadas)))
     }
 
     fun clearAudit() {
@@ -1733,7 +1755,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
                 if (result.isFailure) {
-                    transcript.add(ChatLine("error", getApplication<Application>().getString(R.string.capacidade_erro, capability, result.exceptionOrNull()?.message ?: "?")))
+                    transcript.add(ChatLine("error", textos().getString(R.string.capacidade_erro, capability, result.exceptionOrNull()?.message ?: "?")))
                 }
                 refreshCapabilities()
                 saveState()
@@ -1778,7 +1800,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // disparava e o título ficava vazio. Daí o `ifBlank`.
         val motorTitulo = tool?.optString("title").orEmpty().trim()
         val titulo = comando.ifBlank { motorTitulo }.ifBlank {
-            getApplication<Application>().getString(R.string.autorizacao_sem_detalhe)
+            textos().getString(R.string.autorizacao_sem_detalhe)
         }
         val detalhe = when {
             naAreaPermitida.isNotEmpty() -> getApplication<Application>()
@@ -1797,7 +1819,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             transcript.add(
                 ChatLine(
                     "system",
-                    getApplication<Application>().getString(R.string.autorizacao_automatica, titulo.ifBlank { "?" }),
+                    textos().getString(R.string.autorizacao_automatica, titulo.ifBlank { "?" }),
                 ),
             )
             val rawId: Any = obj.opt("id") ?: return
@@ -1824,13 +1846,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             detail = detalhe,
             options = list,
         )
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.autorizacao_pedido, titulo.ifBlank { "?" })))
+        transcript.add(ChatLine("system", textos().getString(R.string.autorizacao_pedido, titulo.ifBlank { "?" })))
         // Com a app em segundo plano ninguém vê o diálogo: o turno fica à espera em silêncio.
         val app = getApplication<Application>()
         Notificacoes.pedidoDeAutorizacao(
             app,
-            getApplication<Application>().getString(R.string.notif_autorizacao_titulo),
-            getApplication<Application>().getString(R.string.notif_autorizacao_texto, (tool?.optString("title") ?: "?")),
+            textos().getString(R.string.notif_autorizacao_titulo),
+            textos().getString(R.string.notif_autorizacao_texto, (tool?.optString("title") ?: "?")),
         )
     }
 
@@ -1848,14 +1870,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // O `optionId` não nulo também pode ser uma recusa («Recusar» escolhido no painel): a
         // linha tem de dizer o que aconteceu, não «autorizado» por o pedido ter tido resposta.
         val recusou = optionId == null || optionId.contains("reject", ignoreCase = true)
-        transcript.add(ChatLine("system", if (recusou) "pedido recusado" else "autorizado"))
+        transcript.add(ChatLine("system", textos().getString(if (recusou) R.string.autorizacao_recusada else R.string.autorizacao_dada)))
     }
 
     /** Interrompe o turno em curso (ACP `session/cancel`). */
     fun cancelTurn() = run("cancelar") {
         val sid = sessionId ?: return@run
         controller.client.notify("session/cancel", JSONObject().put("sessionId", sid))
-        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.turno_cancelado)))
+        transcript.add(ChatLine("system", textos().getString(R.string.turno_cancelado)))
     }
 
     private fun textOf(update: JSONObject): String =
@@ -1878,25 +1900,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val m = msg.lowercase()
         return when {
             m.contains("no api key") || m.contains("api key") && m.contains("store") ->
-                getApplication<Application>().getString(R.string.erro_sem_chave)
+                textos().getString(R.string.erro_sem_chave)
             // **Primeiro** o canal local: um `ConnectException` do socket diz «failed to connect
             // to /127.0.0.1:39733» e caía na regra da rede — a app dizia «o telefone está sem
             // ligação à internet» com o daemon parado (visto no S10+ em 2026-10-21). O `127.0.0.1`
             // é o que separa «a minha porta está fechada» de «a rede do telefone caiu».
             m.contains("127.0.0.1") || m.contains("econnrefused") ||
                 m.contains("connection refused") || m.contains("ligação recusada") ->
-                getApplication<Application>().getString(R.string.erro_daemon_parado)
+                textos().getString(R.string.erro_daemon_parado)
             m.contains("network is unreachable") || m.contains("unknownhost") ||
                 m.contains("transport failed") || m.contains("failed to connect") ->
-                getApplication<Application>().getString(R.string.erro_sem_rede)
+                textos().getString(R.string.erro_sem_rede)
             m.contains("401") || m.contains("unauthorized") || m.contains("invalid api key") ->
-                getApplication<Application>().getString(R.string.erro_chave_recusada)
+                textos().getString(R.string.erro_chave_recusada)
             // Falhas de transporte: são a app a falar consigo própria, mas aparecem na faixa.
             m.contains("ligação ao motor caiu") || m.contains("sem ligação ao motor") ->
-                getApplication<Application>().getString(R.string.erro_ligacao_caiu)
+                textos().getString(R.string.erro_ligacao_caiu)
             m.contains("motor não está a correr") || m.contains("motor não respondeu") ->
-                getApplication<Application>().getString(R.string.erro_motor_em_baixo)
-            else -> getApplication<Application>().getString(R.string.erro_do_motor, msg.take(300))
+                textos().getString(R.string.erro_motor_em_baixo)
+            else -> textos().getString(R.string.erro_do_motor, msg.take(300))
         }
     }
 
@@ -1929,11 +1951,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val a = JSONArray(model)
                 a.optString(a.length() - 1)
             }.getOrNull()?.takeIf { it.isNotBlank() } ?: model
-            out.add(ConfigOption("model", getApplication<Application>().getString(R.string.config_modelo), model, listOf(ConfigChoice(model, label))))
+            out.add(ConfigOption("model", textos().getString(R.string.config_modelo), model, listOf(ConfigChoice(model, label))))
         }
         if (!effort.isNullOrBlank()) {
             val label = effort.replaceFirstChar { it.uppercase() }
-            out.add(ConfigOption("reasoning_effort", getApplication<Application>().getString(R.string.config_esforco), effort, listOf(ConfigChoice(effort, label))))
+            out.add(ConfigOption("reasoning_effort", textos().getString(R.string.config_esforco), effort, listOf(ConfigChoice(effort, label))))
         }
         if (out.isNotEmpty()) configOptions = out
     }
@@ -1982,19 +2004,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (!agora) runCatching { tentarLigarAcessibilidadeAutomatica() }
                 if (vigia.observar(agora) != null) {
                     val app = getApplication<Application>()
-                    transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.acessibilidade_caiu)))
+                    transcript.add(ChatLine("system", textos().getString(R.string.acessibilidade_caiu)))
                     // Persistir: o aviso tem de sobreviver a fechar e reabrir a app (foi por não
                     // gravar que ele não aparecia na leitura do instantâneo).
                     saveState()
                     Notificacoes.acessibilidadeDesligada(
                         app,
-                        getApplication<Application>().getString(R.string.notif_acessibilidade_titulo),
-                        getApplication<Application>().getString(R.string.notif_acessibilidade_texto),
+                        textos().getString(R.string.notif_acessibilidade_titulo),
+                        textos().getString(R.string.notif_acessibilidade_texto),
                     )
                 } else if (agora && vigia.ligada) {
                     // Voltou a ligar-se depois de ter caído: diz-se uma vez, sem alarme.
-                    if (vigia.quedas > 0 && transcript.lastOrNull()?.text == getApplication<Application>().getString(R.string.acessibilidade_caiu)) {
-                        transcript.add(ChatLine("system", getApplication<Application>().getString(R.string.acessibilidade_voltou)))
+                    if (vigia.quedas > 0 && transcript.lastOrNull()?.text == textos().getString(R.string.acessibilidade_caiu)) {
+                        transcript.add(ChatLine("system", textos().getString(R.string.acessibilidade_voltou)))
                         saveState()
                     }
                 }
